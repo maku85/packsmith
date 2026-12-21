@@ -1,0 +1,12 @@
+{
+  "name": "tortuga",
+  "description": "Sunny Caribbean cove: warm sand, turquoise shallows, chunky rounded timber, red and gold accents.",
+  "palette": {
+    "sand": "#f1d49a", "sandDark": "#d9b273", "grass": "#7cc45a", "water": "#3fc3cf", "waterDeep": "#1f8ea8",
+    "wood": "#b97a46", "woodDark": "#6e4428", "plank": "#d6a067", "thatch": "#e0b45c",
+    "cloth": "#f6ecd2", "flag": "#2a2a33", "bone": "#f4f1e6", "accent": "#d2453c",
+    "stone": "#bdb6a6", "stoneDark": "#8e877a", "metal": "#3e4148", "gold": "#ffc53d",
+    "foliage": "#4fae4a", "foliageDark": "#2f8540", "glow": "#ffcf6a", "background": "#f6ead4"
+  },
+  "round": 0.5, "facets": 12, "flat": false, "chunk": 1.3, "jitter": 0.4, "roofPitch": 0.8
+}

@@ -1,0 +1,12 @@
+{
+  "name": "kraken",
+  "description": "Storm-night smugglers' den: sharp low-poly, flat-shaded, slender and crooked timber, black water, ember lights.",
+  "palette": {
+    "sand": "#8a826c", "sandDark": "#625b4b", "grass": "#3c4a37", "water": "#1d3a4a", "waterDeep": "#0f2230",
+    "wood": "#5a4434", "woodDark": "#2b211b", "plank": "#76604a", "thatch": "#6b5a3e",
+    "cloth": "#9b9583", "flag": "#111114", "bone": "#d8d2bd", "accent": "#7d1f1f",
+    "stone": "#5e6066", "stoneDark": "#383a40", "metal": "#22252a", "gold": "#c9a233",
+    "foliage": "#3f5a3a", "foliageDark": "#283d2a", "glow": "#ff9a3c", "background": "#1b1f26"
+  },
+  "round": 0.0, "facets": 6, "flat": true, "chunk": 0.75, "jitter": 1.0, "roofPitch": 1.45
+}

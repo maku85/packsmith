@@ -1,0 +1,31 @@
+{
+ "village": [
+  "meadow",
+  "ember",
+  "frost",
+  "toybox"
+ ],
+ "pirates": [
+  "tortuga",
+  "kraken"
+ ],
+ "oasis": [
+  "saffron",
+  "mirage"
+ ],
+ "lumbercamp": [
+  "edelweiss",
+  "woodcut"
+ ],
+ "scifi": [
+  "redshift"
+ ],
+ "fantasy": [
+  "storybook",
+  "moonlit"
+ ],
+ "lofoten": [
+  "vinterlys",
+  "polarnatt"
+ ]
+}

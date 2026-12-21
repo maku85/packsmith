@@ -1,0 +1,14 @@
+{
+  "name": "edelweiss",
+  "description": "Soft alpine morning: rounded, smooth, chunky logs, fresh greens and a clear blue lake.",
+  "palette": {
+    "grass": "#8fcf6a", "moss": "#5fae4f", "flower": "#fff6e8", "dirt": "#c9a173", "sawdust": "#ecd3a0",
+    "scree": "#b9b6ad", "stone": "#d4d1c8", "stoneDark": "#9d998f", "bed": "#b89a72", "water": "#6cc4e6",
+    "log": "#b9794a", "logDark": "#7d4f32", "woodCut": "#f0cf98", "plank": "#d9a06a", "plankDark": "#9a6440",
+    "roof": "#c4553f", "metal": "#5c6670", "blade": "#c9d3db", "rope": "#e0c58e", "glow": "#ffd77a",
+    "needle": "#3f9a5c", "needleDark": "#2c7a4a", "birch": "#f5f1e8", "birchMark": "#3a3a3a",
+    "leaf": "#b7d95a", "leafDark": "#8cbf45", "canoe": "#e2643f", "canoeDark": "#a8442b", "canoeIn": "#f0c890",
+    "flame": "#ff8a3d", "ash": "#5a524c", "background": "#eaf2f0"
+  },
+  "round": 0.55, "facets": 12, "flat": false, "chunk": 1.3, "jitter": 0.3, "roofPitch": 0.8
+}

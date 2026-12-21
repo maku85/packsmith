@@ -1,0 +1,15 @@
+{
+  "name": "storybook",
+  "description": "Bright storybook spring: soft, rounded, chunky, saturated meadow greens, red toadstools, a violet wizard's hat.",
+  "palette": {
+    "grass": "#8ed36b", "grassDark": "#5aa84a", "moss": "#6cc27a", "flower": "#fff1a8", "dirt": "#d7b07a",
+    "stone": "#d8d2c4", "stoneDark": "#a39d92", "bed": "#b49870", "water": "#6fd0e8",
+    "wood": "#c98a52", "woodDark": "#7a4b2e", "plaster": "#fbf0d9", "roof": "#d9614a", "spire": "#6a4fc4",
+    "metal": "#4f5a66", "gold": "#f2c33d", "glow": "#ffe08a", "crystal": "#c7a8ff",
+    "cap": "#e5453a", "capAlt": "#f0913a", "capDot": "#fffaf0", "stem": "#f4e6cc",
+    "leaf": "#7fcf55", "leafDark": "#4f9e45", "flame": "#ff8a3d", "ash": "#5a4e48",
+    "potion": "#7de07a", "paper": "#fff6df", "cloth": "#b23a5a", "background": "#eef4ea"
+  },
+  "round": 0.55, "facets": 12, "flat": false, "chunk": 1.25, "jitter": 0.35, "roofPitch": 1.1,
+  "ao": 0.5, "gradient": 0.25, "vary": 0.06
+}

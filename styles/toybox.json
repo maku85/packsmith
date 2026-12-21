@@ -1,0 +1,11 @@
+{
+  "name": "toybox",
+  "description": "Plastic toy set: primary colours, glossy-looking, very round and chunky, no wobble.",
+  "palette": {
+    "grass": "#3fb950", "dirt": "#f2c94c", "stone": "#e8e8ee", "stoneDark": "#9aa3b5",
+    "wood": "#ff8a3d", "woodDark": "#c2410c", "plaster": "#ffffff", "roof": "#e5333b",
+    "accent": "#2f6fed", "foliage": "#22c55e", "foliageDark": "#15803d", "water": "#38bdf8",
+    "metal": "#334155", "glow": "#fde047", "background": "#dbeafe"
+  },
+  "round": 0.6, "facets": 14, "flat": false, "chunk": 1.4, "jitter": 0, "roofPitch": 0.9
+}

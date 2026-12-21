@@ -1,0 +1,15 @@
+{
+  "name": "saffron",
+  "description": "Warm, rounded midday oasis: soft sun-baked clay, saffron and turquoise, chunky and smooth.",
+  "palette": {
+    "sand": "#f1cf8e", "sandDark": "#d9a964", "paving": "#e8d2a8", "pavingDark": "#b99a6e",
+    "mud": "#d99a5f", "mudDark": "#a8683f", "plaster": "#f6e2bd",
+    "wood": "#b97a45", "woodDark": "#7a4a2a", "cloth": "#e8553f", "clothAlt": "#f7e6c4", "accent": "#2fa3a0",
+    "foliage": "#6dbb4f", "foliageDark": "#3f8a45", "trunk": "#9a6a42", "reed": "#c9b562",
+    "stone": "#d8bf98", "stoneDark": "#a88c68", "water": "#4fc0c8", "glow": "#ffcf5a",
+    "metal": "#6a6258", "camel": "#d6a165", "clay": "#c8693c", "lily": "#5fae4a", "flower": "#f4a6c0",
+    "background": "#fbefd9"
+  },
+  "round": 0.55, "facets": 12, "flat": false, "chunk": 1.3, "jitter": 0.35, "roofPitch": 0.8,
+  "ao": 0.5, "gradient": 0.25, "vary": 0.06
+}

@@ -1,0 +1,15 @@
+{
+  "name": "moonlit",
+  "description": "Moonlit low-poly dusk: sharp, faceted, slender and crooked, cold blue-violet night with warm lamplight and cyan crystals.",
+  "palette": {
+    "grass": "#3e5a52", "grassDark": "#2c4640", "moss": "#4f7360", "flower": "#c9c2f0", "dirt": "#5b5262",
+    "stone": "#8e93a8", "stoneDark": "#585c72", "bed": "#2e3446", "water": "#3a6f8f",
+    "wood": "#7a6156", "woodDark": "#45363a", "plaster": "#b9b6cc", "roof": "#3f3a5e", "spire": "#4b3f8f",
+    "metal": "#2a2c36", "gold": "#d9b35a", "glow": "#ffc46b", "crystal": "#5fe0e8",
+    "cap": "#8a3a6a", "capAlt": "#5a4aa0", "capDot": "#e6e0f5", "stem": "#c8c0d4",
+    "leaf": "#4a6e78", "leafDark": "#33505e", "flame": "#ff7a3a", "ash": "#26232a",
+    "potion": "#6dffb0", "paper": "#e8e0c8", "cloth": "#4a8a9a", "smoke": "#9aa0b8", "background": "#1f2333"
+  },
+  "round": 0.05, "facets": 6, "flat": true, "chunk": 0.85, "jitter": 0.75, "roofPitch": 1.5,
+  "ao": 0.6, "gradient": 0.35, "vary": 0.08
+}

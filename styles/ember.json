@@ -1,0 +1,11 @@
+{
+  "name": "ember",
+  "description": "Volcanic outpost: sharp low-poly, dark basalt, blood-red roofs, slender and crooked.",
+  "palette": {
+    "grass": "#4b4a3f", "dirt": "#6b4a3a", "stone": "#55524f", "stoneDark": "#2f2c2b",
+    "wood": "#7a4b32", "woodDark": "#3d2a22", "plaster": "#8c847a", "roof": "#b3261e",
+    "accent": "#ff7a1a", "foliage": "#6d7a3a", "foliageDark": "#45502a", "water": "#ff5a1f",
+    "metal": "#2a2a2e", "glow": "#ffb347", "background": "#221d1c"
+  },
+  "round": 0.0, "facets": 5, "flat": true, "chunk": 0.8, "jitter": 1.0, "roofPitch": 1.35
+}

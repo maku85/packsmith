@@ -1,0 +1,11 @@
+{
+  "name": "frost",
+  "description": "Nordic winter: crisp mid-poly, pale stone, teal roofs, steep pitches, tidy.",
+  "palette": {
+    "grass": "#eef4f7", "dirt": "#c9d6dd", "stone": "#b8c4cc", "stoneDark": "#7d8d99",
+    "wood": "#a8876b", "woodDark": "#5e4a3d", "plaster": "#e9e4da", "roof": "#2f7a78",
+    "accent": "#d94f4f", "foliage": "#3f6e5a", "foliageDark": "#2b4f43", "water": "#9fd3e6",
+    "metal": "#3d4650", "glow": "#ffe2a0", "background": "#dfe7ec"
+  },
+  "round": 0.15, "facets": 8, "flat": true, "chunk": 1.0, "jitter": 0.15, "roofPitch": 1.6
+}

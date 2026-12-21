@@ -1,0 +1,14 @@
+{
+  "name": "vinterlys",
+  "description": "Low winter sun over the fjord: crisp, slender, tidy timber, Falun red and white trim, dark slate, blue-black water.",
+  "palette": {
+    "wall": "#c04a2c", "trim": "#fffaf0", "paint": "#f2e8d4", "hall": "#5f7048", "glass": "#35505f",
+    "roof": "#554b56", "roofMoss": "#a8915f", "snow": "#fafcff", "snowShade": "#e2e8f3",
+    "road": "#dfe2ea", "rut": "#c6c8cf", "water": "#56666f", "foam": "#dfe9ee",
+    "rock": "#8b8380", "rockDark": "#4d4846", "algae": "#8a8a3c", "pile": "#6f5a4a", "deck": "#a89484",
+    "birch": "#8a6a55", "metal": "#34343c", "rope": "#d8b878", "fish": "#d9c39a", "car": "#4d6a80",
+    "crate": "#3f8fb5", "buoy": "#f0772b", "glow": "#ffd58a", "background": "#f3d3ab"
+  },
+  "round": 0.1, "facets": 9, "flat": true, "chunk": 0.95, "jitter": 0.15, "roofPitch": 0.95,
+  "ao": 0.55, "gradient": 0.25, "vary": 0.06, "warmth": 0.35
+}

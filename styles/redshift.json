@@ -1,0 +1,15 @@
+{
+  "name": "redshift",
+  "description": "Clean sci-fi outpost on a rust-red world: machined white hulls, orange trim, cyan lights, teal coolant.",
+  "palette": {
+    "regolith": "#c8724a", "regolithDark": "#8f4a36", "rock": "#7c4a4e", "rockDark": "#55333f",
+    "plate": "#b9c0c8", "plateDark": "#6e7884",
+    "hull": "#eceff2", "hullDark": "#46505e", "accent": "#f29a2e", "metal": "#7d8794",
+    "glass": "#22365a", "panel": "#2d4f96", "glow": "#62f3e6",
+    "crystal": "#9b6cff", "plant": "#c24f92", "plantDark": "#6f2b66",
+    "water": "#4fdcbc", "foam": "#d6fff2",
+    "background": "#2a2333"
+  },
+  "round": 0.3, "facets": 14, "flat": false, "chunk": 1.0, "jitter": 0.1, "roofPitch": 0.8,
+  "ao": 0.55, "gradient": 0.2, "vary": 0.04
+}

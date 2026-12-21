@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>packsmith studio</title>
+    <meta name="description" content="Restyle a coherent, engine-ready 3D asset pack in the browser: move a knob and the whole pack follows. New themes come from your coding agent." />
+    <style>
+      :root {
+        --ink: #1f1b18; --muted: #6f665e; --line: #0000001a; --glass: #fffdf9e6; --accent: #e8643c;
+        font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink);
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; height: 100vh; overflow: hidden; background: #f4ecdf; }
+      #stage { position: fixed; inset: 0; }
+      #stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 0.35s ease; }
+      #stage iframe.shown { opacity: 1; }
+
+      .glass { background: var(--glass); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+        border: 1px solid #ffffff99; box-shadow: 0 10px 40px #0000001f, 0 1px 3px #00000014; border-radius: 16px; }
+
+      #panel { position: fixed; top: 16px; left: 16px; bottom: 16px; width: 320px; display: flex; flex-direction: column; transition: transform 0.3s ease; z-index: 2; }
+      #panel.closed { transform: translateX(calc(-100% - 24px)); }
+      #panel header { padding: 18px 20px 12px; }
+      #panel h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+      #panel h1 .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); transform: rotate(45deg); }
+      #panel .tag { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+      #panel .tag a { color: inherit; }
+      #panel .body { flex: 1; overflow-y: auto; padding: 4px 20px 12px; scrollbar-width: thin; }
+      #panel footer { padding: 14px 20px 18px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+      h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 18px 0 8px; font-weight: 650; }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chips button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; transition: all 0.15s; }
+      .chips button:hover { border-color: #0003; }
+      .chips button[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+      .knob { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 10px 0; }
+      .knob span { font-size: 13px; }
+      .knob output { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .knob input { grid-column: 1 / -1; }
+      .help { grid-column: 1 / -1; display: block; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+      .toggle + .help { margin-bottom: 6px; }
+      input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+      input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--p, 50%), #0000001f var(--p, 50%)); }
+      input[type='range']::-moz-range-track { height: 4px; border-radius: 2px; background: #0000001f; }
+      input[type='range']::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--ink); }
+      input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); margin-top: -6px; box-shadow: 0 1px 3px #0003; }
+      input[type='range']::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+      .toggle { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 4px; font-size: 13px; }
+      .toggle input { width: 34px; height: 20px; -webkit-appearance: none; appearance: none; background: #0000002a; border-radius: 999px; position: relative; cursor: pointer; transition: background 0.2s; margin: 0; }
+      .toggle input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 0.2s; box-shadow: 0 1px 2px #0003; }
+      .toggle input:checked { background: var(--ink); }
+      .toggle input:checked::after { left: 16px; }
+
+      .palette { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 10px; margin-top: 10px; }
+      .role { display: flex; align-items: center; gap: 8px; font-size: 12px; min-width: 0; cursor: pointer; }
+      .role > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .swatch { flex: none; width: 22px; position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 1px #0000002a; cursor: pointer; transition: transform 0.15s; }
+      .swatch input { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); border: 0; padding: 0; cursor: pointer; }
+      .swatch:hover { transform: scale(1.12); }
+
+      .btn { font: inherit; font-weight: 550; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; transition: all 0.15s; color: var(--ink); }
+      .btn:hover { border-color: #0003; }
+      .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+      .btn.primary:hover { background: #000; }
+      .btn:disabled { opacity: 0.5; cursor: progress; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .note { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+
+      #toolbar { position: fixed; top: 16px; right: 16px; display: flex; gap: 6px; padding: 6px; z-index: 2; }
+      #toolbar .seg { display: flex; background: #0000000d; border-radius: 10px; padding: 2px; margin-right: 4px; }
+      #toolbar .seg button { border: 0; background: transparent; font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; cursor: pointer; color: var(--muted); }
+      #toolbar .seg button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px #0002; }
+      .icon { width: 36px; height: 36px; border-radius: 10px; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--ink); padding: 0; }
+      .icon:hover { background: #0000000d; }
+      .icon[aria-pressed='true'] { background: var(--ink); color: #fff; }
+      .icon:disabled { opacity: 0.3; cursor: default; background: transparent; }
+      .icon svg { width: 18px; height: 18px; }
+      #menu { position: fixed; top: 16px; left: 16px; z-index: 1; width: 44px; height: 44px; }
+
+      #status { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 14px; font-size: 13px; z-index: 2; transition: opacity 0.4s; max-width: min(640px, 90vw); }
+      #status.error { background: #b3261ef2; color: #fff; border-color: transparent; }
+      #status.hide { opacity: 0; pointer-events: none; }
+      [hidden] { display: none !important; }
+      #tris { margin: 0 0 10px; }
+      #tris.over { color: #a04a1c; }
+      /* a CSS transform animation keeps turning while the preview's rebuild holds the page */
+      #status.busy { display: flex; align-items: center; gap: 8px; }
+      #status.busy::before { content: ''; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: turn 0.7s linear infinite; }
+      @keyframes turn { to { transform: rotate(1turn); } }
+      @media (prefers-reduced-motion: reduce) { #status.busy::before { animation-duration: 2.5s; } }
+
+      @media (max-width: 760px) {
+        #panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 52vh; }
+        #panel.closed { transform: translateY(calc(100% + 16px)); }
+        #toolbar { top: 8px; right: 8px; }
+        #menu { top: 8px; left: 8px; }
+        #status { bottom: auto; top: 64px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage" aria-label="Asset pack preview"></div>
+
+    <button id="menu" class="icon glass" title="Show the panel" aria-label="Show the panel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+
+    <aside id="panel" class="glass">
+      <header>
+        <div style="display: flex; justify-content: space-between; align-items: start">
+          <h1><span class="dot"></span>packsmith</h1>
+          <button id="hide" class="icon" title="Hide the panel" aria-label="Hide the panel" style="margin: -8px -10px 0 0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6" /></svg>
+          </button>
+        </div>
+        <p class="tag">Move a knob and the whole pack follows. New themes come from <a href="https://github.com/maku85/packsmith">your coding agent</a>.</p>
+      </header>
+      <div class="body">
+        <h2>Theme</h2>
+        <div class="chips" id="themes"></div>
+        <small class="help" style="margin: 8px 0 0">What the pack holds: its buildings, nature, props and tiles.</small>
+        <h2>Style</h2>
+        <div class="chips" id="styles"></div>
+        <small class="help" id="style-help" style="margin: 8px 0 0"></small>
+        <h2>Shape</h2>
+        <div id="knobs"></div>
+        <h2>Palette</h2>
+        <small class="help" style="margin: -4px 0 8px">Each colour is one role across the whole pack; background colours only the stage behind it.</small>
+        <div id="tune"></div>
+        <div class="palette" id="palette"></div>
+      </div>
+      <footer>
+        <p class="note" id="tris" aria-live="polite"></p>
+        <button class="btn primary" id="download">Download .glb pack</button>
+        <div class="row"><button class="btn" id="share">Copy link</button><button class="btn" id="reset">Reset style</button></div>
+        <p class="note">Metres, origin at the base centre, front +z, colliders for Godot 4. Example packs are CC0.</p>
+      </footer>
+    </aside>
+
+    <nav id="toolbar" class="glass">
+      <div class="seg" role="group" aria-label="View">
+        <button data-view="scene" aria-pressed="true">Scene</button>
+        <button data-view="sheet" aria-pressed="false">All assets</button>
+      </div>
+      <button class="icon" id="spin" title="Turntable" aria-label="Turntable" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v5h-5" /></svg>
+      </button>
+      <button class="icon" id="sky" title="Day and night" aria-label="Day and night" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /><path d="M17 3v2M16 4h2" /></svg>
+      </button>
+      <button class="icon" id="walk" title="Walk around (WASD or arrows)" aria-label="Walk around" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="2" /><path d="M9 21l2-6 3 3v3M11 15l1-5 4 3h3M12 10l-4 1-2 3" /></svg>
+      </button>
+      <button class="icon" id="home" title="Reset the view" aria-label="Reset the view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /></svg>
+      </button>
+      <button class="icon" id="snap" title="Save a picture" aria-label="Save a picture">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+      </button>
+      <button class="icon" id="full" title="Full screen" aria-label="Full screen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+      </button>
+    </nav>
+
+    <div id="status" class="glass">Loading…</div>
+    <script type="module" src="src/studio.js"></script>
+  </body>
+</html>

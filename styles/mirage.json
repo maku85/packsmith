@@ -1,0 +1,15 @@
+{
+  "name": "mirage",
+  "description": "Dusk low-poly oasis: hard facets, violet shadows and ember-orange highlights, slender and crooked.",
+  "palette": {
+    "sand": "#d98a6a", "sandDark": "#a85f5a", "paving": "#c98a7a", "pavingDark": "#7d4f5e",
+    "mud": "#b8664f", "mudDark": "#7a3f45", "plaster": "#e0a083",
+    "wood": "#8a4f45", "woodDark": "#4f2d3a", "cloth": "#3f5fa8", "clothAlt": "#f2b36b", "accent": "#e0c05a",
+    "foliage": "#4f8a6a", "foliageDark": "#2f5a55", "trunk": "#6a4044", "reed": "#a88a5a",
+    "stone": "#a8707a", "stoneDark": "#6a4258", "water": "#5a6fb0", "glow": "#ffb347",
+    "metal": "#3a3248", "camel": "#c27a55", "clay": "#9a4a3a", "lily": "#3f7a5a", "flower": "#ff8a7a",
+    "background": "#3a2a48"
+  },
+  "round": 0, "facets": 6, "flat": true, "chunk": 0.85, "jitter": 0.7, "roofPitch": 1.1,
+  "ao": 0.6, "gradient": 0.4, "vary": 0.1
+}

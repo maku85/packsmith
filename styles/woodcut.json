@@ -1,0 +1,14 @@
+{
+  "name": "woodcut",
+  "description": "Low-poly dusk woodcut: sharp, faceted, slender, crooked, steep alpine roofs, cold dusk light.",
+  "palette": {
+    "grass": "#4f6b4a", "moss": "#6d8a4f", "flower": "#d9c78a", "dirt": "#6e5a48", "sawdust": "#a68e6b",
+    "scree": "#6f7378", "stone": "#9a9ea3", "stoneDark": "#5d6168", "bed": "#3f4a52", "water": "#2f5f7a",
+    "log": "#7a5238", "logDark": "#4a3326", "woodCut": "#d3a86c", "plank": "#9b7452", "plankDark": "#5e4431",
+    "roof": "#3b4250", "metal": "#2c3036", "blade": "#aeb7bf", "rope": "#b59b6a", "glow": "#ffb347",
+    "needle": "#2f5a48", "needleDark": "#1f4236", "birch": "#d8d4c8", "birchMark": "#26262a",
+    "leaf": "#c99a3a", "leafDark": "#a8702a", "canoe": "#2f7f74", "canoeDark": "#1f5a52", "canoeIn": "#b08a5e",
+    "flame": "#ff6a2a", "ash": "#2e2a28", "background": "#2a2f3a"
+  },
+  "round": 0, "facets": 5, "flat": true, "chunk": 0.8, "jitter": 0.8, "roofPitch": 1.45
+}

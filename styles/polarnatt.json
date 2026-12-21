@@ -1,0 +1,14 @@
+{
+  "name": "polarnatt",
+  "description": "Polar night, toy-like: rounded, chunky, steep roofs, lamplit windows, violet snow and a dark teal sea.",
+  "palette": {
+    "wall": "#c9485a", "trim": "#e6e0f5", "paint": "#9c98cf", "hall": "#3f8f86", "glass": "#ffc861",
+    "roof": "#4d4a82", "roofMoss": "#3d7f86", "snow": "#bcc6ee", "snowShade": "#a3afe0",
+    "road": "#8d92c2", "rut": "#767bae", "water": "#3d7486", "foam": "#a8e0dc",
+    "rock": "#6f6d9a", "rockDark": "#403f66", "algae": "#3fa07a", "pile": "#735878", "deck": "#a98aa0",
+    "birch": "#c3b4d6", "metal": "#2f2e4d", "rope": "#e0b98a", "fish": "#d8cbe0", "car": "#e0935a",
+    "crate": "#4fb0b8", "buoy": "#ff8a5c", "glow": "#ffd98a", "background": "#1f2147"
+  },
+  "round": 0.55, "facets": 14, "flat": false, "chunk": 1.35, "jitter": 0.35, "roofPitch": 1.3,
+  "ao": 0.55, "gradient": 0.3, "vary": 0.05, "warmth": -0.6
+}
