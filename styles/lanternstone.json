@@ -1,0 +1,15 @@
+{
+  "name": "lanternstone",
+  "description": "Smoke-dark limestone, chalk mortar, oxblood cloth and old bronze.",
+  "palette": {
+    "slate": "#666966", "ash": "#83827a", "flag": "#74756e", "trim": "#9a917c",
+    "grout": "#3e4240", "soot": "#444c4d", "oak": "#514138", "grain": "#755744",
+    "iron": "#3c484e", "steel": "#a7adb0", "patina": "#8f794b", "cloth": "#753834",
+    "silk": "#bdb3a3", "petal": "#9e4d59", "thread": "#bd9b5b", "leather": "#684a36", "canvas": "#928067", "wax": "#c8bd9f",
+    "terracotta": "#995847", "glass": "#40686b", "gem": "#68b3a5", "glowGem": "#76ccbc", "glowEmber": "#ffac4f",
+    "glow": "#ffb761", "flame": "#e78043", "moss": "#4c5c45", "water": "#2d5357",
+    "waterLight": "#72918d", "background": "#242b30"
+  },
+  "round": 0.13, "facets": 10, "flat": false, "chunk": 1.0, "jitter": 0.13,
+  "roofPitch": 1.0, "ao": 0.54, "gradient": 0.23, "vary": 0.043, "warmth": 0.07
+}

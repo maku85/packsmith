@@ -1,0 +1,3025 @@
+{
+ "background": "#242b30",
+ "assets": [
+  {
+   "name": "tile-floor",
+   "kind": "tile",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": true,
+   "variants": 3,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "tile-floor",
+    "tile-floor-2",
+    "tile-floor-3"
+   ]
+  },
+  {
+   "name": "tile-cracked",
+   "kind": "tile",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": true,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "tile-cracked"
+   ]
+  },
+  {
+   "name": "tile-moss",
+   "kind": "tile",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": true,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "tile-moss"
+   ]
+  },
+  {
+   "name": "tile-grate",
+   "kind": "tile",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": true,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "tile-grate"
+   ]
+  },
+  {
+   "name": "tile-water",
+   "kind": "tile",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": true,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "tile-water"
+   ]
+  },
+  {
+   "name": "tile-carpet",
+   "kind": "tile",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": true,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "tile-carpet"
+   ]
+  },
+  {
+   "name": "tile-rune",
+   "kind": "tile",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": true,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "tile-rune"
+   ]
+  },
+  {
+   "name": "tile-drain",
+   "kind": "tile",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": true,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "tile-drain"
+   ]
+  },
+  {
+   "name": "wall-straight",
+   "kind": "structure",
+   "footprint": [
+    1,
+    0.44
+   ],
+   "base": 0,
+   "collider": [
+    1,
+    2.7,
+    0.39
+   ],
+   "variants": 2,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "wall-straight",
+    "wall-straight-2"
+   ]
+  },
+  {
+   "name": "wall-scarred",
+   "kind": "structure",
+   "footprint": [
+    1,
+    0.44
+   ],
+   "base": 0,
+   "collider": [
+    1,
+    2.7,
+    0.39
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "wall-scarred"
+   ]
+  },
+  {
+   "name": "wall-niche",
+   "kind": "structure",
+   "footprint": [
+    1,
+    0.51
+   ],
+   "base": 0,
+   "collider": [
+    1,
+    2.7,
+    0.42
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "wall-niche"
+   ]
+  },
+  {
+   "name": "wall-barred",
+   "kind": "structure",
+   "footprint": [
+    1,
+    0.45
+   ],
+   "base": 0,
+   "collider": [
+    1,
+    2.7,
+    0.43
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "wall-barred"
+   ]
+  },
+  {
+   "name": "wall-return",
+   "kind": "structure",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": [
+    {
+     "size": [
+      1,
+      2.7,
+      0.39
+     ],
+     "at": [
+      0,
+      1.35,
+      -0.3
+     ]
+    },
+    {
+     "size": [
+      0.39,
+      2.7,
+      0.81
+     ],
+     "at": [
+      -0.3,
+      1.35,
+      0.1
+     ]
+    }
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "wall-return"
+   ]
+  },
+  {
+   "name": "archway",
+   "kind": "structure",
+   "footprint": [
+    1.48,
+    0.46
+   ],
+   "base": 0,
+   "collider": [
+    {
+     "size": [
+      0.26,
+      1.72,
+      0.44
+     ],
+     "at": [
+      -0.606,
+      0.86,
+      0
+     ]
+    },
+    {
+     "size": [
+      0.26,
+      1.72,
+      0.44
+     ],
+     "at": [
+      0.606,
+      0.86,
+      0
+     ]
+    },
+    {
+     "size": [
+      1.32,
+      0.19,
+      0.41
+     ],
+     "at": [
+      0,
+      2.28,
+      0
+     ]
+    }
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "archway"
+   ]
+  },
+  {
+   "name": "arch-broad",
+   "kind": "structure",
+   "footprint": [
+    2.06,
+    0.54
+   ],
+   "base": 0,
+   "collider": [
+    {
+     "size": [
+      0.34,
+      1.94,
+      0.5
+     ],
+     "at": [
+      -0.9,
+      0.86,
+      0
+     ]
+    },
+    {
+     "size": [
+      0.34,
+      1.94,
+      0.5
+     ],
+     "at": [
+      0.9,
+      0.86,
+      0
+     ]
+    },
+    {
+     "size": [
+      1.89,
+      0.19,
+      0.41
+     ],
+     "at": [
+      0,
+      2.58,
+      0
+     ]
+    }
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "arch-broad"
+   ]
+  },
+  {
+   "name": "door-oak",
+   "kind": "structure",
+   "footprint": [
+    1.05,
+    0.28
+   ],
+   "base": 0,
+   "collider": [
+    1,
+    2.16,
+    0.19
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "door-oak"
+   ]
+  },
+  {
+   "name": "portcullis",
+   "kind": "structure",
+   "footprint": [
+    1.31,
+    0.27
+   ],
+   "base": 0,
+   "collider": [
+    1.27,
+    2.32,
+    0.23
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "portcullis"
+   ]
+  },
+  {
+   "name": "pillar-round",
+   "kind": "structure",
+   "footprint": [
+    0.76,
+    0.76
+   ],
+   "base": 0,
+   "collider": [
+    0.71,
+    2.68,
+    0.71
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "pillar-round"
+   ]
+  },
+  {
+   "name": "pillar-square",
+   "kind": "structure",
+   "footprint": [
+    0.8,
+    0.8
+   ],
+   "base": 0,
+   "collider": [
+    0.76,
+    2.7,
+    0.76
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "pillar-square"
+   ]
+  },
+  {
+   "name": "pillar-broken",
+   "kind": "structure",
+   "footprint": [
+    0.82,
+    0.82
+   ],
+   "base": 0,
+   "collider": [
+    0.7,
+    1.2,
+    0.7
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "pillar-broken"
+   ]
+  },
+  {
+   "name": "vault-span",
+   "kind": "structure",
+   "footprint": [
+    7.24,
+    1
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 2,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "vault-span",
+    "vault-span-2"
+   ]
+  },
+  {
+   "name": "vault-rib",
+   "kind": "structure",
+   "footprint": [
+    7.24,
+    0.23
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "vault-rib"
+   ]
+  },
+  {
+   "name": "vault-end",
+   "kind": "structure",
+   "footprint": [
+    7.24,
+    0.34
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "vault-end"
+   ]
+  },
+  {
+   "name": "ceiling-beam",
+   "kind": "structure",
+   "footprint": [
+    3.03,
+    0.3
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "ceiling-beam"
+   ]
+  },
+  {
+   "name": "wall-relief",
+   "kind": "structure",
+   "footprint": [
+    2.33,
+    0.27
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "wall-relief"
+   ]
+  },
+  {
+   "name": "wall-medallion",
+   "kind": "prop",
+   "footprint": [
+    0.82,
+    0.2
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "wall-medallion"
+   ]
+  },
+  {
+   "name": "stone-plinth",
+   "kind": "prop",
+   "footprint": [
+    0.57,
+    0.57
+   ],
+   "base": 0,
+   "collider": [
+    0.54,
+    0.46,
+    0.54
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "stone-plinth"
+   ]
+  },
+  {
+   "name": "fragmented-tablet",
+   "kind": "prop",
+   "footprint": [
+    0.63,
+    0.37
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "fragmented-tablet"
+   ]
+  },
+  {
+   "name": "oil-lamp",
+   "kind": "prop",
+   "footprint": [
+    0.35,
+    0.27
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "oil-lamp"
+   ]
+  },
+  {
+   "name": "supply-tray",
+   "kind": "prop",
+   "footprint": [
+    0.58,
+    0.4
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "supply-tray"
+   ]
+  },
+  {
+   "name": "ceiling-flat",
+   "kind": "structure",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "ceiling-flat"
+   ]
+  },
+  {
+   "name": "ceiling-vault",
+   "kind": "structure",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "ceiling-vault"
+   ]
+  },
+  {
+   "name": "stairs",
+   "kind": "structure",
+   "footprint": [
+    1,
+    1
+   ],
+   "base": 0,
+   "collider": [
+    {
+     "size": [
+      1,
+      0.159,
+      0.25
+     ],
+     "at": [
+      0,
+      0.0795,
+      -0.375
+     ]
+    },
+    {
+     "size": [
+      1,
+      0.29900000000000004,
+      0.25
+     ],
+     "at": [
+      0,
+      0.14950000000000002,
+      -0.125
+     ]
+    },
+    {
+     "size": [
+      1,
+      0.43900000000000006,
+      0.25
+     ],
+     "at": [
+      0,
+      0.21950000000000003,
+      0.125
+     ]
+    },
+    {
+     "size": [
+      1,
+      0.5790000000000001,
+      0.25
+     ],
+     "at": [
+      0,
+      0.28950000000000004,
+      0.375
+     ]
+    }
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "stairs"
+   ]
+  },
+  {
+   "name": "altar",
+   "kind": "structure",
+   "footprint": [
+    1.6,
+    0.89
+   ],
+   "base": 0,
+   "collider": [
+    1.57,
+    0.96,
+    0.85
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "altar"
+   ]
+  },
+  {
+   "name": "sarcophagus",
+   "kind": "structure",
+   "footprint": [
+    1.87,
+    0.86
+   ],
+   "base": 0,
+   "collider": [
+    1.79,
+    0.67,
+    0.81
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "sarcophagus"
+   ]
+  },
+  {
+   "name": "burial-recess",
+   "kind": "structure",
+   "footprint": [
+    1.33,
+    0.75
+   ],
+   "base": 0,
+   "collider": [
+    1.25,
+    1.53,
+    0.68
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "burial-recess"
+   ]
+  },
+  {
+   "name": "cistern",
+   "kind": "structure",
+   "footprint": [
+    1.54,
+    1.28
+   ],
+   "base": 0,
+   "collider": [
+    1.51,
+    0.56,
+    1.22
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "cistern"
+   ]
+  },
+  {
+   "name": "wall-torch",
+   "kind": "prop",
+   "footprint": [
+    0.28,
+    0.34
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": true,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": "idle-loop",
+   "still": []
+  },
+  {
+   "name": "brazier",
+   "kind": "prop",
+   "footprint": [
+    0.69,
+    0.69
+   ],
+   "base": 0,
+   "collider": [
+    0.55,
+    0.72,
+    0.55
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": true,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": "idle-loop",
+   "still": []
+  },
+  {
+   "name": "candelabra",
+   "kind": "prop",
+   "footprint": [
+    0.59,
+    0.48
+   ],
+   "base": 0,
+   "collider": [
+    0.35,
+    0.9,
+    0.35
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": true,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "candelabra"
+   ]
+  },
+  {
+   "name": "candle-trio",
+   "kind": "prop",
+   "footprint": [
+    0.32,
+    0.24
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "candle-trio"
+   ]
+  },
+  {
+   "name": "hanging-lantern",
+   "kind": "prop",
+   "footprint": [
+    0.34,
+    0.34
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "hanging-lantern"
+   ]
+  },
+  {
+   "name": "wall-banner",
+   "kind": "prop",
+   "footprint": [
+    0.77,
+    0.27
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "wall-banner"
+   ]
+  },
+  {
+   "name": "banner",
+   "kind": "prop",
+   "footprint": [
+    0.74,
+    0.61
+   ],
+   "base": 0,
+   "collider": [
+    0.41,
+    2.1,
+    0.33
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "banner"
+   ]
+  },
+  {
+   "name": "table",
+   "kind": "prop",
+   "footprint": [
+    1.42,
+    0.77
+   ],
+   "base": 0,
+   "collider": [
+    1.37,
+    0.79,
+    0.72
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "table"
+   ]
+  },
+  {
+   "name": "workbench",
+   "kind": "prop",
+   "footprint": [
+    1.73,
+    0.8
+   ],
+   "base": 0,
+   "collider": [
+    1.66,
+    0.92,
+    0.79
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "workbench"
+   ]
+  },
+  {
+   "name": "bench",
+   "kind": "prop",
+   "footprint": [
+    1.25,
+    0.48
+   ],
+   "base": 0,
+   "collider": [
+    1.21,
+    0.46,
+    0.43
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "bench"
+   ]
+  },
+  {
+   "name": "stool",
+   "kind": "prop",
+   "footprint": [
+    0.46,
+    0.46
+   ],
+   "base": 0,
+   "collider": [
+    0.42,
+    0.46,
+    0.42
+   ],
+   "variants": 2,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "stool",
+    "stool-2"
+   ]
+  },
+  {
+   "name": "wall-shelf",
+   "kind": "prop",
+   "footprint": [
+    1.06,
+    0.39
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "wall-shelf"
+   ]
+  },
+  {
+   "name": "bookshelf",
+   "kind": "prop",
+   "footprint": [
+    1.2,
+    0.49
+   ],
+   "base": 0,
+   "collider": [
+    1.16,
+    1.76,
+    0.46
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "bookshelf"
+   ]
+  },
+  {
+   "name": "alchemy-shelf",
+   "kind": "prop",
+   "footprint": [
+    1.1,
+    0.49
+   ],
+   "base": 0,
+   "collider": [
+    1.07,
+    1.48,
+    0.45
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "alchemy-shelf"
+   ]
+  },
+  {
+   "name": "bedroll",
+   "kind": "prop",
+   "footprint": [
+    1.48,
+    0.73
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "bedroll"
+   ]
+  },
+  {
+   "name": "chest",
+   "kind": "prop",
+   "footprint": [
+    0.93,
+    0.62
+   ],
+   "base": 0,
+   "collider": [
+    0.88,
+    0.47,
+    0.56
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "chest"
+   ]
+  },
+  {
+   "name": "chest-open",
+   "kind": "prop",
+   "footprint": [
+    0.93,
+    0.62
+   ],
+   "base": 0,
+   "collider": [
+    0.89,
+    0.43,
+    0.56
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "chest-open"
+   ]
+  },
+  {
+   "name": "crate",
+   "kind": "prop",
+   "footprint": [
+    0.63,
+    0.63
+   ],
+   "base": 0,
+   "collider": [
+    0.6,
+    0.62,
+    0.6
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "crate"
+   ]
+  },
+  {
+   "name": "barrel",
+   "kind": "prop",
+   "footprint": [
+    0.61,
+    0.61
+   ],
+   "base": 0,
+   "collider": [
+    0.6,
+    0.72,
+    0.6
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "barrel"
+   ]
+  },
+  {
+   "name": "sack-pile",
+   "kind": "prop",
+   "footprint": [
+    0.87,
+    0.76
+   ],
+   "base": 0,
+   "collider": [
+    0.71,
+    0.38,
+    0.6
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "sack-pile"
+   ]
+  },
+  {
+   "name": "urn",
+   "kind": "prop",
+   "footprint": [
+    0.48,
+    0.48
+   ],
+   "base": 0,
+   "collider": [
+    0.43,
+    0.69,
+    0.43
+   ],
+   "variants": 2,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "urn",
+    "urn-2"
+   ]
+  },
+  {
+   "name": "amphora",
+   "kind": "prop",
+   "footprint": [
+    0.55,
+    0.49
+   ],
+   "base": 0,
+   "collider": [
+    0.43,
+    0.72,
+    0.43
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "amphora"
+   ]
+  },
+  {
+   "name": "ewer",
+   "kind": "prop",
+   "footprint": [
+    0.43,
+    0.37
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "ewer"
+   ]
+  },
+  {
+   "name": "cup-set",
+   "kind": "prop",
+   "footprint": [
+    0.4,
+    0.26
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "cup-set"
+   ]
+  },
+  {
+   "name": "bowl",
+   "kind": "prop",
+   "footprint": [
+    0.32,
+    0.32
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "bowl"
+   ]
+  },
+  {
+   "name": "bottle",
+   "kind": "prop",
+   "footprint": [
+    0.16,
+    0.16
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "bottle"
+   ]
+  },
+  {
+   "name": "flask-rack",
+   "kind": "prop",
+   "footprint": [
+    0.43,
+    0.29
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "flask-rack"
+   ]
+  },
+  {
+   "name": "book-stack",
+   "kind": "prop",
+   "footprint": [
+    0.38,
+    0.32
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "book-stack"
+   ]
+  },
+  {
+   "name": "open-book",
+   "kind": "prop",
+   "footprint": [
+    0.58,
+    0.4
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "open-book"
+   ]
+  },
+  {
+   "name": "scrolls",
+   "kind": "prop",
+   "footprint": [
+    0.43,
+    0.3
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "scrolls"
+   ]
+  },
+  {
+   "name": "shield-round",
+   "kind": "prop",
+   "footprint": [
+    0.61,
+    0.22
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "shield-round"
+   ]
+  },
+  {
+   "name": "shield-kite",
+   "kind": "prop",
+   "footprint": [
+    0.55,
+    0.22
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "shield-kite"
+   ]
+  },
+  {
+   "name": "sword",
+   "kind": "prop",
+   "footprint": [
+    0.24,
+    0.1
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "sword"
+   ]
+  },
+  {
+   "name": "weapon-rack",
+   "kind": "prop",
+   "footprint": [
+    1.06,
+    0.48
+   ],
+   "base": 0,
+   "collider": [
+    0.99,
+    1.58,
+    0.41
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "weapon-rack"
+   ]
+  },
+  {
+   "name": "iron-cage",
+   "kind": "prop",
+   "footprint": [
+    1.11,
+    1.11
+   ],
+   "base": 0,
+   "collider": [
+    1.04,
+    1.81,
+    1.04
+   ],
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "iron-cage"
+   ]
+  },
+  {
+   "name": "shackles",
+   "kind": "prop",
+   "footprint": [
+    0.45,
+    0.19
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "shackles"
+   ]
+  },
+  {
+   "name": "bone-pile",
+   "kind": "prop",
+   "footprint": [
+    0.86,
+    0.68
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "bone-pile"
+   ]
+  },
+  {
+   "name": "burial-bundle",
+   "kind": "prop",
+   "footprint": [
+    1.48,
+    0.68
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "burial-bundle"
+   ]
+  },
+  {
+   "name": "reliquary",
+   "kind": "prop",
+   "footprint": [
+    0.63,
+    0.55
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "reliquary"
+   ]
+  },
+  {
+   "name": "offering-tray",
+   "kind": "prop",
+   "footprint": [
+    0.54,
+    0.36
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "offering-tray"
+   ]
+  },
+  {
+   "name": "rope-coil",
+   "kind": "prop",
+   "footprint": [
+    0.53,
+    0.48
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "rope-coil"
+   ]
+  },
+  {
+   "name": "key-ring",
+   "kind": "prop",
+   "footprint": [
+    0.26,
+    0.19
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "key-ring"
+   ]
+  },
+  {
+   "name": "tool-roll",
+   "kind": "prop",
+   "footprint": [
+    0.58,
+    0.4
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "tool-roll"
+   ]
+  },
+  {
+   "name": "hammer",
+   "kind": "prop",
+   "footprint": [
+    0.39,
+    0.24
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "hammer"
+   ]
+  },
+  {
+   "name": "tongs",
+   "kind": "prop",
+   "footprint": [
+    0.43,
+    0.22
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "tongs"
+   ]
+  },
+  {
+   "name": "repair-kit",
+   "kind": "prop",
+   "footprint": [
+    0.44,
+    0.32
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "repair-kit"
+   ]
+  },
+  {
+   "name": "chalk-marks",
+   "kind": "prop",
+   "footprint": [
+    0.51,
+    0.39
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "chalk-marks"
+   ]
+  },
+  {
+   "name": "cobweb-corner",
+   "kind": "prop",
+   "footprint": [
+    0.88,
+    0.08
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "cobweb-corner"
+   ]
+  },
+  {
+   "name": "cobweb-drop",
+   "kind": "prop",
+   "footprint": [
+    0.58,
+    0.09
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "cobweb-drop"
+   ]
+  },
+  {
+   "name": "wax-drips",
+   "kind": "prop",
+   "footprint": [
+    0.42,
+    0.34
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "wax-drips"
+   ]
+  },
+  {
+   "name": "melted-candle",
+   "kind": "prop",
+   "footprint": [
+    0.16,
+    0.16
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "melted-candle"
+   ]
+  },
+  {
+   "name": "coin-scatter",
+   "kind": "prop",
+   "footprint": [
+    0.46,
+    0.34
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "coin-scatter"
+   ]
+  },
+  {
+   "name": "votive-tokens",
+   "kind": "prop",
+   "footprint": [
+    0.38,
+    0.22
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "votive-tokens"
+   ]
+  },
+  {
+   "name": "flower-offering",
+   "kind": "prop",
+   "footprint": [
+    0.38,
+    0.39
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "flower-offering"
+   ]
+  },
+  {
+   "name": "broken-pottery",
+   "kind": "prop",
+   "footprint": [
+    0.61,
+    0.48
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "broken-pottery"
+   ]
+  },
+  {
+   "name": "fallen-masonry",
+   "kind": "prop",
+   "footprint": [
+    0.81,
+    0.69
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "fallen-masonry"
+   ]
+  },
+  {
+   "name": "dried-herbs",
+   "kind": "prop",
+   "footprint": [
+    0.28,
+    0.14
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "dried-herbs"
+   ]
+  },
+  {
+   "name": "ink-and-quill",
+   "kind": "prop",
+   "footprint": [
+    0.43,
+    0.23
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "ink-and-quill"
+   ]
+  },
+  {
+   "name": "sealed-letter",
+   "kind": "prop",
+   "footprint": [
+    0.27,
+    0.2
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "sealed-letter"
+   ]
+  },
+  {
+   "name": "supply-tag",
+   "kind": "prop",
+   "footprint": [
+    0.21,
+    0.13
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "supply-tag"
+   ]
+  },
+  {
+   "name": "incense-burner",
+   "kind": "prop",
+   "footprint": [
+    0.31,
+    0.31
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "incense-burner"
+   ]
+  },
+  {
+   "name": "crystal",
+   "kind": "prop",
+   "footprint": [
+    0.74,
+    0.65
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 2,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "crystal",
+    "crystal-2"
+   ]
+  },
+  {
+   "name": "rubble",
+   "kind": "prop",
+   "footprint": [
+    0.89,
+    0.73
+   ],
+   "base": 0,
+   "collider": false,
+   "variants": 1,
+   "sway": false,
+   "light": false,
+   "shape": "box",
+   "dynamic": false,
+   "walkway": false,
+   "platform": false,
+   "animation": null,
+   "still": [
+    "rubble"
+   ]
+  }
+ ],
+ "layout": [
+  {
+   "file": "tile-floor",
+   "cell": [
+    0,
+    0
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-cracked",
+   "cell": [
+    0,
+    1
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    0,
+    2
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    0,
+    3
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    0,
+    4
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    0,
+    5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    1,
+    0
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-cracked",
+   "cell": [
+    1,
+    1
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    1,
+    2
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    1,
+    3
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    1,
+    4
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    1,
+    5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    2,
+    0
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-cracked",
+   "cell": [
+    2,
+    1
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    2,
+    2
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    2,
+    3
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    2,
+    4
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    2,
+    5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    3,
+    0
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-cracked",
+   "cell": [
+    3,
+    1
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    3,
+    2
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    3,
+    3
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    3,
+    4
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    3,
+    5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    4,
+    0
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-cracked",
+   "cell": [
+    4,
+    1
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-carpet",
+   "cell": [
+    4,
+    2
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-carpet",
+   "cell": [
+    4,
+    3
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-carpet",
+   "cell": [
+    4,
+    4
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-carpet",
+   "cell": [
+    4,
+    5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    5,
+    0
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-cracked",
+   "cell": [
+    5,
+    1
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    5,
+    2
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    5,
+    3
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    5,
+    4
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    5,
+    5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    6,
+    0
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-cracked",
+   "cell": [
+    6,
+    1
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    6,
+    2
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    6,
+    3
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-grate",
+   "cell": [
+    6,
+    4
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    6,
+    5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    7,
+    0
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-cracked",
+   "cell": [
+    7,
+    1
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    7,
+    2
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-3",
+   "cell": [
+    7,
+    3
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor",
+   "cell": [
+    7,
+    4
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "tile-floor-2",
+   "cell": [
+    7,
+    5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "wall-straight",
+   "cell": [
+    0,
+    -0.5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "wall-straight-2",
+   "cell": [
+    1,
+    -0.5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "wall-niche",
+   "cell": [
+    2,
+    -0.5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "wall-straight",
+   "cell": [
+    3,
+    -0.5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "wall-straight-2",
+   "cell": [
+    4,
+    -0.5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "wall-straight",
+   "cell": [
+    5,
+    -0.5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "wall-barred",
+   "cell": [
+    6,
+    -0.5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "wall-straight-2",
+   "cell": [
+    7,
+    -0.5
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "wall-straight",
+   "cell": [
+    -0.5,
+    0
+   ],
+   "rot": 1.5707963267948966,
+   "y": 0
+  },
+  {
+   "file": "wall-scarred",
+   "cell": [
+    -0.5,
+    1
+   ],
+   "rot": 1.5707963267948966,
+   "y": 0
+  },
+  {
+   "file": "pillar-square",
+   "cell": [
+    0.3,
+    0.3
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "pillar-round",
+   "cell": [
+    7.2,
+    0.25
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "altar",
+   "cell": [
+    4,
+    1.15
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "reliquary",
+   "cell": [
+    4,
+    0.35
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "brazier",
+   "cell": [
+    2.7,
+    1.45
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "brazier",
+   "cell": [
+    5.3,
+    1.45
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "sarcophagus",
+   "cell": [
+    6.5,
+    2.45
+   ],
+   "rot": 1.5707963267948966,
+   "y": 0
+  },
+  {
+   "file": "amphora",
+   "cell": [
+    6.45,
+    3.8
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "weapon-rack",
+   "cell": [
+    0.22,
+    2.35
+   ],
+   "rot": 1.5707963267948966,
+   "y": 0
+  },
+  {
+   "file": "workbench",
+   "cell": [
+    1.04,
+    3.6
+   ],
+   "rot": 1.5707963267948966,
+   "y": 0
+  },
+  {
+   "file": "stool",
+   "cell": [
+    1.8,
+    3.35
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "chest-open",
+   "cell": [
+    0.63,
+    4.85
+   ],
+   "rot": 0,
+   "y": 0
+  },
+  {
+   "file": "crystal",
+   "cell": [
+    6,
+    5
+   ],
+   "rot": 0,
+   "y": 0
+  }
+ ]
+}

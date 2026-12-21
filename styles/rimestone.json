@@ -1,0 +1,15 @@
+{
+  "name": "rimestone",
+  "description": "Cold blue-grey masonry, oxidized iron, indigo cloth and green ice.",
+  "palette": {
+    "slate": "#586c7a", "ash": "#7f9298", "flag": "#677d87", "trim": "#9eacac",
+    "grout": "#333f4d", "soot": "#485867", "oak": "#473d43", "grain": "#655660",
+    "iron": "#394e61", "steel": "#b2c4cb", "patina": "#829a9b", "cloth": "#434e77",
+    "silk": "#b9ccd3", "petal": "#9d7189", "thread": "#aec5c0", "leather": "#514756", "canvas": "#7f828b", "wax": "#d2d8ca",
+    "terracotta": "#936f78", "glass": "#4b7882", "gem": "#8adcdb", "glowGem": "#9edff6", "glowEmber": "#ffd49a",
+    "glow": "#ffe0ab", "flame": "#ff9e61", "moss": "#496465", "water": "#294a63",
+    "waterLight": "#81a4b2", "background": "#253342"
+  },
+  "round": 0.07, "facets": 8, "flat": true, "chunk": 1.0, "jitter": 0.11,
+  "roofPitch": 1.0, "ao": 0.59, "gradient": 0.22, "vary": 0.038, "warmth": -0.15
+}

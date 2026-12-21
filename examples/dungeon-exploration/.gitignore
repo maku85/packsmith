@@ -1,0 +1,3 @@
+# These imports use Godot's default settings and regenerate on first open.
+*.glb.import
+reliquary.jpg.import

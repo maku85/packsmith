@@ -50,6 +50,18 @@ Photo by [Daniel Diemer](https://unsplash.com/photos/a-bunch-of-houses-that-are-
 on Unsplash, under the [Unsplash License](https://unsplash.com/license): this repository's MIT and
 CC0 licences do not cover it.
 
+## An explorable dungeon in Godot
+
+![A first-person view of the vaulted reliquary, built from Packsmith assets](examples/dungeon-exploration/reliquary.jpg)
+
+[The Sunken Reliquary](examples/dungeon-exploration/) is a standalone Godot 4.8 example.
+Walk through four connected rooms and switch between two palettes in the same level. Packsmith
+generated the architecture, furniture and small decorations, and Godot assembles the modules,
+lights the rooms and handles first-person movement.
+
+The project includes **100 distinct models** and **107 GLBs per palette**, including variants.
+Open `examples/dungeon-exploration/project.godot` in Godot and press **F5**.
+
 ## The other examples
 
 ![Six scenes: a pirate cove, a seaside city by day and by night, a desert oasis, an outpost in space, a fantasy glade](docs/themes.jpg)
