@@ -10,16 +10,19 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest # comes with Chrome, which the tests render in
-    timeout-minutes: 15 # a hung test must fail, not hold the runner for 6 h
+    runs-on: ubuntu-latest
+    timeout-minutes: 5 # a hung test must fail, not hold the runner for 6 h
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6 # version from package.json "packageManager"
       - uses: actions/setup-node@v7 # no cache and no install: the project has no dependencies
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - run: pnpm check
+      - name: Every script parses
+        run: git ls-files '*.js' '*.mjs' | xargs -n1 node --check
+      # Only the tests that need no browser. The others render in Chrome: 20 s on a computer with a
+      # graphics card, many minutes on this runner. Run them with `pnpm check` before pushing.
+      - run: node --test --test-timeout=60000 test/chrome.test.js test/zip.test.js
 
   # Single required check for branch rules, so adding jobs needs no settings change.
   ci-passed:
