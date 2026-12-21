@@ -26,12 +26,15 @@ export function findChrome({ platform = process.platform, env = process.env, exi
   return found;
 }
 
-/** Open `query` on the viewer at w×h; resolves once the page sets data-ready. */
-export async function openPage(query, [w, h], path = '/view.html') {
+/**
+ * Open `query` on the viewer at w×h; resolves once the page sets data-ready. A library the CDN loses
+ * is asked for again: the page itself would wait for it in silence. quiet: ms without a byte before that.
+ */
+export async function openPage(query, [w, h], path = '/view.html', { quiet = 10_000 } = {}) {
   mkdirSync(OUT, { recursive: true });
   // Free ports, picked by the system: runs side by side (the tests) must not meet on one.
   const server = await serve(0);
-  const { port } = server.address();
+  const origin = `http://127.0.0.1:${server.address().port}`;
   // A profile per run: a Chrome left behind by a killed run must not lock out the next one.
   const profile = mkdtempSync(`${OUT}.chrome-`);
   const chrome = spawn(findChrome(), [
@@ -63,6 +66,9 @@ export async function openPage(query, [w, h], path = '/view.html') {
     let id = 0;
     let pageError = null;
     const pending = new Map();
+    const loading = new Map(); // request id → URL, for files from other hosts
+    let lost = null;
+    let heard = Date.now();
     ws.onmessage = ({ data }) => {
       const msg = JSON.parse(data);
       if (msg.id && pending.has(msg.id)) {
@@ -73,6 +79,12 @@ export async function openPage(query, [w, h], path = '/view.html') {
         const d = msg.params.exceptionDetails;
         pageError = d.exception?.description ?? d.text;
         console.error('page error:', pageError);
+      } else if (msg.method?.startsWith('Network.')) {
+        const { requestId, request, response } = msg.params;
+        heard = Date.now();
+        if (msg.method === 'Network.requestWillBeSent' && /^https?:/.test(request.url) && !request.url.startsWith(origin)) loading.set(requestId, request.url);
+        if (msg.method === 'Network.loadingFailed' || response?.status >= 400) lost ??= loading.get(requestId);
+        if (msg.method === 'Network.loadingFailed' || msg.method === 'Network.loadingFinished') loading.delete(requestId);
       }
     };
     const send = (method, params = {}) =>
@@ -89,11 +101,20 @@ export async function openPage(query, [w, h], path = '/view.html') {
     const screenshot = async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64');
 
     await send('Runtime.enable');
+    await send('Network.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
-    await send('Page.navigate', { url: `http://127.0.0.1:${port}${path}?${query}` });
+    await send('Page.navigate', { url: `${origin}${path}?${query}` });
     const deadline = Date.now() + 90_000;
-    while (!(await evaluate('document.body?.dataset.ready === "1"'))) {
+    let tries = 3;
+    while (!(await evaluate('document.body?.dataset.ready === "1"').catch(() => false))) { // it throws while the page reloads
       if (pageError) throw new Error(`scene failed: ${pageError}`);
+      if (loading.size && Date.now() - heard > quiet) lost ??= loading.values().next().value;
+      if (lost) {
+        if (!--tries) throw new Error(`the page did not load ${lost}: is the connection up?`);
+        [lost, heard] = [null, Date.now()];
+        loading.clear();
+        await send('Page.reload');
+      }
       if (Date.now() > deadline) throw new Error('scene did not render within 90 s');
       await sleep(250);
     }
