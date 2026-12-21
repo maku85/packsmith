@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { openPage } from '../scripts/chrome.mjs';
 
@@ -9,6 +9,10 @@ const run = (...args) => new Promise((resolve) => execFile('node', args, (err, s
 test('a broken asset is named, variant and line, and does not take the others down', async () => {
   const theme = 'zz-broken-test';
   const file = `themes/${theme}.js`;
+  const dir = `out/pack/${theme}-meadow`;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(`${dir}/pack.json`, 'previous manifest');
+  writeFileSync(`${dir}/old.glb`, 'previous asset');
   writeFileSync(file, `import * as THREE from 'three';
 const box = (k, w, o = {}) => { const g = new THREE.Group(); k.box(w, 0.5, 0.5, 'wood', { sharp: true, parent: g, ...o }); return g; };
 export const ASSETS = [
@@ -39,8 +43,29 @@ export const layout = (place) => { ASSETS.forEach((a, i) => place(a.name, [i * 3
     for (const p of ['wide-2: 3.00', 'missed: k.carve', 'places "ghost"']) assert.ok(scene.stderr.includes(p), `${p} in ${scene.stderr}`);
     assert.ok(readFileSync(scene.stdout.trim()).length > 10_000);
     assert.notEqual(exported.code, 0, 'a broken pack is not exported');
+    assert.match(exported.stdout, /^good\.glb.*re-imported: ok/m, 'failure occurs after writing an asset');
+    assert.deepEqual(readdirSync(dir).sort(), ['old.glb', 'pack.json']);
+    assert.equal(readFileSync(`${dir}/pack.json`, 'utf8'), 'previous manifest');
+    assert.equal(readFileSync(`${dir}/old.glb`, 'utf8'), 'previous asset');
+
+    writeFileSync(file, `import { ASSETS as village } from './village.js';
+const tile = village[0];
+export const ASSETS = [{ ...tile, variants: 2 }, { ...tile, name: tile.name + '-2', variants: 1 }];
+export const layout = (place) => place(tile.name, [0, 0]);
+`);
+    const duplicate = await run('scripts/export.mjs', 'meadow', theme);
+    assert.notEqual(duplicate.code, 0);
+    assert.match(duplicate.stderr, /name "tile-grass-2" is shared by asset "tile-grass" \(variant 2\) and asset "tile-grass-2"/);
+    assert.deepEqual(readdirSync(dir).sort(), ['old.glb', 'pack.json']);
+
+    writeFileSync(file, readFileSync(file, 'utf8').replace(", { ...tile, name: tile.name + '-2', variants: 1 }", ''));
+    const fixed = await run('scripts/export.mjs', 'meadow', theme);
+    assert.equal(fixed.code, 0, fixed.stderr);
+    assert.deepEqual(readdirSync(dir).sort(), ['pack.json', 'tile-grass-2.glb', 'tile-grass.glb']);
+    assert.ok(!readdirSync('out/pack').some((name) => name.startsWith(`.${theme}-meadow-`) || name === `${theme}-meadow.publish`));
   } finally {
     rmSync(file, { force: true });
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 

@@ -263,6 +263,9 @@ not move (a house whose variant has no smoking chimney).
 
 ## Variants
 
+Use lowercase letters, digits and dashes for asset names. Keep each name distinct from the
+other names and their generated variant names, including the `-1` alias for layout.
+
 `variants: 3` on an asset exports `<name>.glb`, `<name>-2.glb`, `<name>-3.glb` from three seeds,
 shows them all in the sheet, and the scene cycles through them. The seed only changes what the
 build draws from `k.rand()`/`k.jit()`, so a variant is only worth it when the build makes **shape

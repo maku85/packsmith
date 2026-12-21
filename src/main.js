@@ -13,6 +13,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { check } from './check.js';
+import { readCatalog, variantName } from './catalog.js';
 import { createKit, glows } from './kit.js';
 import { lint, lintFootprint, lintLayout, lintPalette } from './lint.js';
 import { Trim, mergeParts } from './merge.js';
@@ -47,6 +48,7 @@ const themeName = params.get('theme') ?? 'village';
 if (!/^[a-z0-9-]+$/.test(themeName)) throw new Error(`bad theme name: ${themeName}`);
 const theme = await import(`../themes/${themeName}.js`);
 const { ASSETS } = theme;
+const { byName, byVariant, items: ITEMS } = readCatalog(theme, themeName);
 
 // The kit sees the style through this, so the studio can tell which knobs the theme uses (a
 // theme of flat roofs never reads roofPitch: its knob would do nothing).
@@ -131,10 +133,6 @@ function addLight(asset, obj) {
   box.getCenter(light.position);
   obj.add(light);
 }
-const byName = Object.fromEntries(ASSETS.map((a) => [a.name, a]));
-// An asset with `variants: n` comes in n seeds: <name>, <name>-2 … <name>-n, in the sheet, the scene and the export.
-const variantName = (a, v) => (v ? `${a.name}-${v + 1}` : a.name);
-const ITEMS = ASSETS.flatMap((a) => Array.from({ length: a.variants ?? 1 }, (_, v) => ({ a, v })));
 /**
  * The theme's showcase layout as placements. place('cabin-2', …) asks for that variant ('cabin-1' for the first); place('cabin', …)
  * takes the asset's next variant in turn, counted per asset, so the scene shows what a game would get.
@@ -142,15 +140,20 @@ const ITEMS = ASSETS.flatMap((a) => Array.from({ length: a.variants ?? 1 }, (_, 
  */
 function placements(skip = false) {
   const list = [];
-  const turn = {};
+  const turn = new Map();
   theme.layout((name, cell, rot = 0, y = 0) => {
-    const a = byName[name];
-    const item = a ? { a, v: (turn[name] = (turn[name] ?? -1) + 1) % (a.variants ?? 1) } : ITEMS.find(({ a, v }) => name === variantName(a, v) || (!v && name === `${a.name}-1`));
-    if (!item) {
-      const lost = `layout places "${name}", which is not an asset or a variant`;
-      if (!skip) throw new Error(lost);
-      return void problems.add(lost);
+    const a = byName.get(name);
+    const v = ((turn.get(name) ?? -1) + 1) % (a?.variants ?? 1);
+    const item = a ? { a, v } : byVariant.get(name);
+    let problem;
+    if (!item) problem = `layout places "${name}", which is not an asset or a variant`;
+    else if (!Array.isArray(cell) || cell.length !== 2 || ![cell[0], cell[1], rot, y].every(Number.isFinite))
+      problem = `layout places "${name}" with invalid coordinates, rotation or height`;
+    if (problem) {
+      if (!skip) throw new Error(problem);
+      return void problems.add(problem);
     }
+    if (a) turn.set(name, v);
     list.push({ ...item, cell, rot, y });
   });
   return list;
