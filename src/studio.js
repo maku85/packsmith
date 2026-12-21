@@ -142,6 +142,11 @@ const pageEdits = () => {
   const { tune, ...rest } = edits;
   return { ...rest, palette: Object.fromEntries(Object.keys(base.palette).map((r) => [r, colourOf(r)])) };
 };
+/** A standalone style file: baked tuning plus explicit overrides, ready for scripts/export.mjs. */
+const styleFile = () => {
+  const { palette = {}, ...overrides } = pageEdits();
+  return { ...base, ...overrides, palette: { ...base.palette, ...palette } };
+};
 
 function controls() {
   const value = (k) => edits[k] ?? base[k] ?? KNOBS.find(([key]) => key === k)?.[5];
@@ -374,6 +379,12 @@ for (const el of [stage, toolbar, panel]) previewObserver.observe(el);
 narrow.addEventListener('change', updatePreviewLayout);
 updatePreviewLayout();
 $('reset').onclick = () => load({ theme: state.theme, scene: state.scene, view: state.view });
+$('save-style').onclick = () => {
+  const bytes = new Blob([`${JSON.stringify(styleFile(), null, 2)}\n`], { type: 'application/json' });
+  Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(bytes), download: `${state.scene}-custom.json`,
+  }).click();
+};
 $('share').onclick = async () => {
   await navigator.clipboard.writeText(location.href);
   $('share').textContent = 'Link copied';

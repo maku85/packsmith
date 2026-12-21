@@ -49,13 +49,23 @@ test('colour and shading edits are instant, shape edits rebuild', async () => {
       set(hue, 120);
       await new Promise((r) => setTimeout(r, 300));
       const turned = await house();
+      let saved;
+      const createUrl = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = (blob) => (saved = blob, 'blob:style-test');
+      let filename;
+      const click = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { filename = this.download; };
+      document.getElementById('save-style').click();
+      HTMLAnchorElement.prototype.click = click;
+      URL.createObjectURL = createUrl;
+      const style = JSON.parse(await saved.text());
       const afterTune = frames();
       const tris = document.getElementById('tris').textContent;
       const busyAfterInstant = document.getElementById('status').classList.contains('busy');
       const round = [...document.querySelectorAll('#knobs label')].find((l) => l.textContent.startsWith('Roundness')).querySelector('input');
       set(round, 0.1);
       const busy = document.getElementById('status').classList.contains('busy');
-      return { before, afterInstant, busyAfterInstant, busy, colourMs, aoMs, start, edited, cool, warm, afterWarmth, turned, afterTune, tris, hash: location.hash };
+      return { before, afterInstant, busyAfterInstant, busy, colourMs, aoMs, start, edited, cool, warm, afterWarmth, turned, afterTune, style, filename, tris, hash: location.hash };
     })()`);
     assert.equal(r.afterInstant, r.before, 'a colour or shading edit loaded a new preview');
     assert.equal(r.busyAfterInstant, false);
@@ -66,6 +76,12 @@ test('colour and shading edits are instant, shape edits rebuild', async () => {
     // loose: the suite runs tests side by side; a rebuild takes seconds
     assert.equal(r.afterTune, r.before, 'the hue shift loaded a new preview');
     assert.notEqual(r.turned.roof, r.edited.roof, 'the hue shift did not reach the files');
+    assert.equal(r.filename, 'meadow-custom.json');
+    assert.equal(r.style.name, 'meadow');
+    assert.equal(r.style.round, 0.55);
+    assert.equal(r.style.ao, 1);
+    assert.equal(r.style.palette.roof, `#${r.turned.roof}`, 'the downloaded palette did not include the final hue shift');
+    assert.equal('tune' in r.style, false, 'the saved style kept a transient palette transform');
     assert.match(r.tris, /^scene [\d,]+ triangles · .* · pack [\d,]+$/, `no triangle count: ${r.tris}`);
     assert.ok(r.colourMs < 300 && r.aoMs < 1000, `not instant: colour ${r.colourMs} ms, shadows ${r.aoMs} ms`);
     assert.ok(r.busy, 'no busy spinner while a shape edit rebuilds');

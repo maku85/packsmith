@@ -69,6 +69,8 @@
       .btn.primary:hover { background: #000; }
       .btn:disabled { opacity: 0.5; cursor: progress; }
       .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .downloads { grid-template-columns: 1.15fr 1fr; }
+      .downloads .btn { padding: 8px 4px; font-size: 12px; white-space: nowrap; }
       .note { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
 
       #toolbar { position: fixed; top: 16px; right: 16px; display: flex; gap: 6px; padding: 6px; z-index: 2; }
@@ -151,7 +153,10 @@
       </div>
       <footer>
         <p class="note" id="tris" aria-live="polite"></p>
-        <button class="btn primary" id="download">Download .glb pack</button>
+        <div class="row downloads">
+          <button class="btn primary" id="download">Download .glb pack</button>
+          <button class="btn" id="save-style">Download style JSON</button>
+        </div>
         <div class="row"><button class="btn" id="share">Copy link</button><button class="btn" id="reset">Reset style</button></div>
         <p class="note">Metres, origin at the base centre, front +z, colliders for Godot 4. Example packs are CC0.</p>
       </footer>

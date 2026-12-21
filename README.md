@@ -135,7 +135,10 @@ sway, the boats bob and the flags swing: that motion is in the files, as a loopi
 Godot imports on its own, and lamps, torches and fires carry a real light. Press the walker
 button and walk the scene with WASD or the arrows, stopped by the same colliders the files carry
 (`godot/playtest.tscn` checks them in Godot itself). Found a
-style you like? Copy its values into `styles/<name>.json` and your agent can use it.
+style you like? Download its JSON, save it as `styles/<name>.json`, then run
+`node scripts/export.mjs <name> <theme>` to rebuild the pack from the terminal. The file keeps the
+theme's optional `design` key and stores hue, saturation and brightness adjustments as final
+palette colours, so the palette is not tuned twice.
 
 ## Ready-made packs
 
