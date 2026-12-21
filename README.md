@@ -27,7 +27,7 @@ before and only read [SKILL.md](SKILL.md):
 What came out: 20 assets and 35 files with variants (tiles, cabins, sawmill, jetty, pines,
 birches, boulders, props), a curved lake shore, colliders, and the same theme in two styles the
 agent designed itself, a soft one and a low-poly dusk one, without touching the assets in
-between. It took the agent about 7 minutes and ~120k tokens with Claude Code, including looking
+between. It took the agent about 7 minutes and ~120k tokens, including looking
 at its own renders and fixing what looked wrong. Every file passed the automatic checks and the
 import check in Godot 4. The pictures show the theme as it is now: as the kit grew, it got burning
 fires, chimney smoke, grass tufts and dead trees.
@@ -67,10 +67,6 @@ CC0 licences do not cover it.
 
 All but `village` started as one request to an agent; some were improved later.
 
-In the Studio, `oasis` offers four styles under one theme. `saffron` and `mirage` use the
-original layout, and `sunbaked` and `violet-dusk` use the alternate market layout. To export
-the market at dusk, run `node scripts/export.mjs violet-dusk oasis`.
-
 ## Use it with your agent
 
 packsmith needs an agent that can read files and run shell commands on your machine, because it
@@ -95,13 +91,10 @@ under `out/deps/`. The local studio and command-line scripts use the matching ca
 Set `PACKSMITH_OFFLINE=1` to require the cache and report a missing cache before opening Chrome.
 When the viewer pins new library versions, run the cache command again while connected.
 
-### Codex smoke test
+### Export smoke test
 
-Codex used the skill to build a small low-poly coastal tide station with a basalt quay, a tide
-gauge, a beacon and two sample markers in a foggy palette. It rendered the sheet and scene,
-checked the geometry and exported five verified GLBs. The
-[theme and style](test/fixtures/) are included as fixtures. Run
-`node --test test/export-smoke.test.js` to repeat the complete export and check selective export.
+The [coastal tide station fixtures](test/fixtures/) exercise both full-pack and selective
+export. Run `node --test test/export-smoke.test.js` to verify them locally.
 
 ## What you get
 
