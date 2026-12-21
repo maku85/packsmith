@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest # comes with Chrome, which the tests render in
+    timeout-minutes: 15 # a hung test must fail, not hold the runner for 6 h
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # version from package.json "packageManager"
+      - uses: actions/setup-node@v7 # no cache and no install: the project has no dependencies
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm check
+
+  # Single required check for branch rules, so adding jobs needs no settings change.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All jobs succeeded
+        run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = false

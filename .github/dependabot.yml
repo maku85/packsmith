@@ -1,0 +1,9 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions # no npm entry: the project has no npm dependencies
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
