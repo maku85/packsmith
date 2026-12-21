@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-width=".4" stroke-linejoin="round">
+  <title>packsmith</title>
+  <path fill="#e8643c" stroke="#e8643c" d="M12.9 48.2L36.9 62.0L36.9 56.5L12.9 42.6Z"/>
+  <path fill="#a83d20" stroke="#a83d20" d="M36.9 62.0L54.3 51.9L54.3 46.4L36.9 56.5Z"/>
+  <path fill="#f58a5f" stroke="#f58a5f" d="M30.4 32.5L54.3 46.4L36.9 56.5L12.9 42.6Z"/>
+  <path fill="#c44f2b" stroke="#c44f2b" d="M22.9 43.8L34.7 50.7L34.7 38.0L22.9 31.1Z"/>
+  <path fill="#7f2c16" stroke="#7f2c16" d="M34.7 50.7L44.3 45.1L44.3 32.4L34.7 38.0Z"/>
+  <path fill="#a83d20" stroke="#a83d20" d="M32.5 25.6L44.3 32.4L34.7 38.0L22.9 31.1Z"/>
+  <path fill="#e8643c" stroke="#e8643c" d="M16.4 27.1L16.4 20.2L6.1 7.5Z"/>
+  <path fill="#f58a5f" stroke="#f58a5f" d="M28.3 13.4L16.4 20.2L6.1 7.5Z"/>
+  <path fill="#e8643c" stroke="#e8643c" d="M13.6 30.3L40.4 45.8L40.4 36.4L13.6 20.9Z"/>
+  <path fill="#a83d20" stroke="#a83d20" d="M40.4 45.8L57.9 35.7L57.9 26.3L40.4 36.4Z"/>
+  <path fill="#f58a5f" stroke="#f58a5f" d="M31.1 10.8L57.9 26.3L40.4 36.4L13.6 20.9Z"/>
+  <path fill="#ffc861" stroke="#ffc861" d="M23.2 23.5L35.6 30.7L35.6 16.3L23.2 9.2Z"/>
+  <path fill="#e89a34" stroke="#e89a34" d="M35.6 30.7L48.0 23.5L48.0 9.2L35.6 16.3Z"/>
+  <path fill="#ffe6a8" stroke="#ffe6a8" d="M35.6 2.0L48.0 9.2L35.6 16.3L23.2 9.2Z"/>
+</svg>

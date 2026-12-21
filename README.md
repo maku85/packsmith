@@ -1,4 +1,4 @@
-# packsmith
+# <img src="docs/logo.svg" width="48" align="top" alt=""> packsmith
 
 **Describe a theme to your coding agent, get a coherent, engine-ready 3D asset pack. Swap one
 JSON and the whole pack changes style.**
