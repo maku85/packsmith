@@ -1,0 +1,17 @@
+{
+  "name": "fogbound",
+  "description": "A coastal station in fog, with pale enamel and a warm signal light.",
+  "palette": {
+    "basalt": "#6a7b83",
+    "enamel": "#e6dec7",
+    "iron": "#283840",
+    "glow": "#ffac49",
+    "background": "#b9c9cd"
+  },
+  "round": 0.08,
+  "facets": 8,
+  "flat": true,
+  "chunk": 1,
+  "jitter": 0,
+  "roofPitch": 1
+}

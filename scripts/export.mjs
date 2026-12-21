@@ -1,14 +1,20 @@
-// Export every asset of a style as binary glTF:  node scripts/export.mjs <style> [theme=village] [--parts]
+// Export assets as binary glTF: node scripts/export.mjs <style> [theme=village] [--parts] [--asset <file> ...]
 //   → out/pack/<theme>-<style>/<asset>.glb and pack.json (sizes, layout), each re-imported in the page to check it survived export.
 // --parts: every part stays a mesh of its own, named, for moving them one by one; the default joins
 // the still ones per material, about a third of the meshes to draw.
 import { chmodSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
 import { OUT, openPage } from './chrome.mjs';
 
-const parts = process.argv.includes('--parts');
-const [style = 'meadow', theme = 'village'] = process.argv.slice(2).filter((a) => a !== '--parts');
-if (![style, theme].every((s) => /^[a-z0-9-]+$/.test(s))) throw new Error('style and theme: lowercase letters, digits, dashes');
-const root = `${OUT}pack/`;
+const { values: { parts = false, asset: requested = [] }, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { parts: { type: 'boolean' }, asset: { type: 'string', multiple: true } },
+});
+const [style = 'meadow', theme = 'village'] = positionals;
+if (positionals.length > 2 || ![style, theme, ...requested].every((s) => /^[a-z0-9-]+$/.test(s)))
+  throw new Error('usage: export.mjs [style] [theme] [--parts] [--asset <file stem> ...] (lowercase letters, digits, dashes)');
+const selective = requested.length > 0;
+const root = `${OUT}${selective ? 'selection' : 'pack'}/`;
 const dir = `${root}${theme}-${style}`;
 mkdirSync(root, { recursive: true });
 const staging = mkdtempSync(`${root}.${theme}-${style}-`);
@@ -17,7 +23,10 @@ let tris = 0;
 try {
   const page = await openPage(`scene=${style}&theme=${theme}&view=none`, [400, 300]);
   try {
-    for (const name of await page.evaluate('pack.names')) {
+    const available = await page.evaluate('pack.names');
+    const names = selective ? [...new Set(requested)] : available;
+    for (const name of names) if (!available.includes(name)) throw new Error(`no asset file "${name}" in ${theme}`);
+    for (const name of names) {
       const r = await page.evaluate(`pack.glb(${JSON.stringify(name)}, { parts: ${parts} })`);
       if (!r.verified) throw new Error(`${name}: re-imported file does not match the asset`);
       const buf = Buffer.from(r.b64, 'base64');
@@ -27,8 +36,13 @@ try {
       console.log(`${name}.glb\t${r.tris} tris\t${(buf.length / 1024).toFixed(1)} KB\tre-imported: ok`);
     }
     // Sizes, colliders, variants and the showcase layout.
-    const meta = await page.evaluate('pack.meta()');
-    writeFileSync(`${staging}/pack.json`, JSON.stringify(meta, null, 1));
+    if (selective) {
+      const selection = { theme, style, files: names.map((name) => `${name}.glb`) };
+      writeFileSync(`${staging}/selection.json`, JSON.stringify(selection, null, 1));
+    } else {
+      const meta = await page.evaluate('pack.meta()');
+      writeFileSync(`${staging}/pack.json`, JSON.stringify(meta, null, 1));
+    }
   } finally {
     page.close();
   }

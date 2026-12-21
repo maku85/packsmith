@@ -70,9 +70,8 @@ All but `village` started as one request to an agent; some were improved later.
 ## Use it with your agent
 
 packsmith needs an agent that can read files and run shell commands on your machine, because it
-renders with headless Chrome and exports with Node. Tested with **Claude Code**; agents with a
-similar skill or instructions mechanism (Codex CLI, Gemini CLI, Cursor's agent…) should work by
-pointing them to `SKILL.md`, but are untested. A chat window without a terminal (claude.ai,
+renders with headless Chrome and exports with Node. Tested with **Claude Code** and **Codex**.
+Other coding agents with terminal access can use the same `SKILL.md` instructions. A chat window without a terminal (claude.ai,
 chatgpt.com) cannot run it.
 
 1. Clone this repo into your agent's skills folder, e.g. `~/.claude/skills/packsmith`
@@ -84,8 +83,21 @@ chatgpt.com) cannot run it.
 
 Needs Node 22 or later and Chrome or Chromium (found on its own on macOS, Linux and Windows;
 `CHROME=/path/to/chrome` to pick another). three.js, three-mesh-bvh, simplex-noise and Manifold (the
-geometry library behind Blender's booleans, as WebAssembly) are loaded from a CDN: nothing to install,
-but rendering needs a connection. [Godot 4](https://godotengine.org) is optional, to check and walk a pack.
+geometry library behind Blender's booleans, as WebAssembly) load from a CDN by default.
+[Godot 4](https://godotengine.org) is optional, to check and walk a pack.
+
+Run `node scripts/dependencies.mjs` once while connected to cache the pinned browser libraries
+under `out/deps/`. The local studio and command-line scripts use the matching cache automatically.
+Set `PACKSMITH_OFFLINE=1` to require the cache and report a missing cache before opening Chrome.
+When the viewer pins new library versions, run the cache command again while connected.
+
+### Codex smoke test
+
+Codex used the skill to build a small low-poly coastal tide station with a basalt quay, a tide
+gauge, a beacon and two sample markers in a foggy palette. It rendered the sheet and scene,
+checked the geometry and exported five verified GLBs. The
+[theme and style](test/fixtures/) are included as fixtures. Run
+`node --test test/export-smoke.test.js` to repeat the complete export and check selective export.
 
 ## What you get
 
@@ -143,9 +155,14 @@ node scripts/capture.mjs meadow wide 'theme=village&view=scene'  # the assets as
 node scripts/capture.mjs meadow wide 'theme=village&view=asset&asset=house-2'  # one asset close up, front and back
 node scripts/export.mjs meadow village                           # → out/pack/village-meadow/*.glb + pack.json
 node scripts/export.mjs meadow village --parts                   # the same, every part its own named mesh, to move one by one
+node scripts/export.mjs meadow village --asset house-2 --asset barrel  # → out/selection/village-meadow/
 node scripts/release.mjs                                         # every example pack as a zip → out/release/
 node --test "test/**/*.test.js"
 ```
+
+Repeat `--asset` for each GLB stem you want. `house` selects `house.glb` and `house-2` selects
+`house-2.glb`. Each successful run replaces the previous selection for that theme and style
+and writes a `selection.json` file list. The full pack remains in `out/pack/`.
 
 ## License
 
