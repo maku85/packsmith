@@ -37,18 +37,17 @@ export function live({ renderer, scene, cam, draw, pieces }) {
   controls.addEventListener('end', save);
   controls.addEventListener('start', () => (controls.autoRotate = false));
 
-  // pad: pixels covered by the studio's panel, on the left (desktop) or at the bottom (phone);
-  // the scene centres in the rest and the first view fits it there.
+  // Fit the scene around the Studio panel and the phone toolbar.
   const R = cam.top;
   const q = new URLSearchParams(location.search);
-  let pad = { left: Number(q.get('pad')) || 0, bottom: Number(q.get('padb')) || 0 };
+  let pad = { left: Number(q.get('pad')) || 0, bottom: Number(q.get('padb')) || 0, top: Number(q.get('padt')) || 0 };
   function resize() {
     const w = innerWidth;
     const h = innerHeight;
     renderer.setSize(w, h, false);
     const half = R * (w / h);
     const sx = (pad.left / w) * 2 * half;
-    const sy = (pad.bottom / h) * 2 * R;
+    const sy = ((pad.bottom - pad.top) / h) * 2 * R;
     // shifting the frustum by half the covered width or height moves the scene into the free part
     Object.assign(cam, { left: -half - sx / 2, right: half - sx / 2, top: R - sy / 2, bottom: -R - sy / 2 });
     cam.updateProjectionMatrix();
@@ -57,7 +56,7 @@ export function live({ renderer, scene, cam, draw, pieces }) {
   const fit = () => {
     const w = innerWidth;
     const h = innerHeight;
-    return Math.min(1.1, (2 * R * (w / h) * ((w - pad.left) / w)) / 15, (2 * R * ((h - pad.bottom) / h)) / 9.2);
+    return Math.min(1.1, (2 * R * (w - pad.left)) / (h * 15), (2 * R * (h - pad.bottom - pad.top)) / (h * 9.2));
   };
   addEventListener('resize', resize);
   resize();
@@ -163,8 +162,11 @@ export function live({ renderer, scene, cam, draw, pieces }) {
     },
     setBackground: (c) => sky.setBackground(c),
     snapshot: () => canvas.toDataURL('image/png'),
-    setPad(left, bottom = 0) {
-      pad = { left, bottom };
+    setPad(left, bottom = 0, top = 0) {
+      const atFitZoom = Math.abs(cam.zoom - home.zoom) < 0.001;
+      pad = { left, bottom, top };
+      home.zoom = fit();
+      if (atFitZoom && !walker.on) cam.zoom = home.zoom;
       walker.lift(bottom);
       resize();
     },

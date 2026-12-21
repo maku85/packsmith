@@ -205,18 +205,28 @@ ctx.fillRect(0, 0, W, H);
 const dark = new THREE.Color(style.palette.background).getHSL({}).l < 0.4;
 
 if (view === 'sheet') {
-  const cols = 6;
+  const scroll = params.has('scroll');
+  const cols = scroll ? Math.max(1, Math.floor(W / 142)) : 6;
   const rows = Math.ceil(ITEMS.length / cols);
-  const head = 64;
+  const head = scroll ? 44 : 64;
   const cw = Math.floor(W / cols);
-  const ch = Math.floor((H - head - 24) / rows);
-  const cell = Math.min(cw, ch - 44);
+  const ch = scroll ? cw + 38 : Math.floor((H - head - 24) / rows);
+  const cell = Math.max(1, Math.min(cw, ch - 44));
+  const sheetHeight = scroll ? head + rows * ch + 24 : H;
+  if (scroll) {
+    out.height = sheetHeight;
+    out.style.height = `${sheetHeight}px`;
+    document.documentElement.style.overflowY = 'auto';
+    document.body.style.overflow = 'visible';
+    ctx.fillStyle = style.palette.background;
+    ctx.fillRect(0, 0, W, sheetHeight);
+  }
   renderer.setSize(cell, cell, false);
   ctx.fillStyle = dark ? '#eee' : '#222';
-  ctx.font = '600 30px Helvetica, Arial, sans-serif';
-  let title = `${themeName} · ${style.name} · ${style.description}`;
+  ctx.font = scroll ? '600 20px Helvetica, Arial, sans-serif' : '600 30px Helvetica, Arial, sans-serif';
+  let title = scroll ? `${themeName} · ${style.name}` : `${themeName} · ${style.name} · ${style.description}`;
   while (ctx.measureText(title).width > W - 48 && title.length > 20) title = `${title.slice(0, -2)}…`;
-  ctx.fillText(title, 24, 46);
+  ctx.fillText(title, scroll ? 8 : 24, scroll ? 30 : 46);
   let tris = 0;
   ITEMS.forEach(({ a, v }, i) => {
     const { obj, info, error } = make(a, v);
@@ -229,16 +239,19 @@ if (view === 'sheet') {
     const x = (i % cols) * cw + (cw - cell) / 2;
     const y = head + Math.floor(i / cols) * ch;
     ctx.drawImage(renderer.domElement, x, y, cell, cell);
-    ctx.font = '500 17px Helvetica, Arial, sans-serif';
+    ctx.font = scroll ? '500 14px Helvetica, Arial, sans-serif' : '500 17px Helvetica, Arial, sans-serif';
     ctx.fillStyle = error ? '#e02020' : dark ? '#ddd' : '#333';
-    ctx.fillText(`${variantName(a, v)}${error ? ' · BROKEN' : ''}`, x + 8, y + cell + 16);
-    ctx.font = '400 14px Helvetica, Arial, sans-serif';
+    ctx.fillText(`${variantName(a, v)}${error ? ' · BROKEN' : ''}`, x + 8, y + cell + 16, scroll ? cw - 16 : undefined);
+    ctx.font = scroll ? '400 12px Helvetica, Arial, sans-serif' : '400 14px Helvetica, Arial, sans-serif';
     ctx.fillStyle = dark ? '#999' : '#888';
-    ctx.fillText(`${Math.round(info.tris)} tris · ${info.size.x.toFixed(1)}×${info.size.z.toFixed(1)} m`, x + 8, y + cell + 34);
+    ctx.fillText(`${Math.round(info.tris)} tris · ${info.size.x.toFixed(1)}×${info.size.z.toFixed(1)} m`, x + 8, y + cell + 34, scroll ? cw - 16 : undefined);
   });
   ctx.fillStyle = dark ? '#999' : '#777';
   ctx.font = '500 18px Helvetica, Arial, sans-serif';
-  ctx.fillText(`${ASSETS.length} assets, ${ITEMS.length} with variants · ${Math.round(tris)} triangles · 1 m grid, origin at base centre`, 24, H - 8);
+  if (scroll) {
+    ctx.font = '500 12px Helvetica, Arial, sans-serif';
+    ctx.fillText(`${ITEMS.length} files · ${Math.round(tris)} triangles`, 8, sheetHeight - 8);
+  } else ctx.fillText(`${ASSETS.length} assets, ${ITEMS.length} with variants · ${Math.round(tris)} triangles · 1 m grid, origin at base centre`, 24, H - 8);
 } else if (view === 'asset') {
   // Close up, so the detail can be judged: the sheet shows each asset at a sixth of the width.
   const file = params.get('asset');

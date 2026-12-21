@@ -41,8 +41,10 @@ const $ = (id) => document.getElementById(id);
 const stage = $('stage');
 const status = $('status');
 const panel = $('panel');
+const toolbar = $('toolbar');
+const menu = $('menu');
 const themes = await (await fetch('themes/index.json')).json();
-const narrow = matchMedia('(max-width: 760px)');
+const narrow = matchMedia('(max-width: 760px), (max-height: 480px) and (pointer: coarse)');
 
 const state = { theme: 'village', scene: 'meadow', view: 'scene' };
 let base; // the style file as loaded
@@ -192,13 +194,14 @@ function controls() {
 }
 
 const edited = () => Object.keys(edits).length > 1 || Object.keys(edits.palette).length > 0;
-/** Pixels of the scene the panel covers: on the left on a desktop, at the bottom on a phone. */
 const pad = () => {
-  if (panel.classList.contains('closed')) return { left: 0, bottom: 0 };
-  const r = panel.getBoundingClientRect();
-  return narrow.matches ? { left: 0, bottom: innerHeight - r.top } : { left: r.right, bottom: 0 };
+  const top = Math.ceil(toolbar.getBoundingClientRect().bottom + 8);
+  if (panel.classList.contains('closed')) return { left: 0, bottom: 0, top };
+  const css = getComputedStyle(panel);
+  return narrow.matches
+    ? { left: 0, bottom: panel.offsetHeight + parseFloat(css.bottom), top }
+    : { left: panel.offsetWidth + parseFloat(css.left), bottom: 0, top };
 };
-const TOP = 72; // the toolbar's height: the sheet starts below it
 
 // Colours, contact shadows, light from above, colour variation and shadow warmth change no shape: the scene on
 // show recolours itself (window.restyle in src/main.js) instead of being built again.
@@ -224,10 +227,18 @@ function render() {
     keepHash();
     const nextShape = shapeOf();
     const q = new URLSearchParams({ scene: state.scene, theme: state.theme, view: state.view, ...(edited() && { style: JSON.stringify(pageEdits()) }) });
-    const { left, bottom } = pad();
-    if (state.view === 'scene') q.set('live', '1'), q.set('pad', Math.round(left)), q.set('padb', Math.round(bottom));
+    const { left, bottom, top } = pad();
+    if (state.view === 'scene') {
+      q.set('live', '1');
+      q.set('pad', left);
+      q.set('padb', bottom);
+      q.set('padt', narrow.matches ? top : 0);
+    } else if (narrow.matches) q.set('scroll', '1');
     const next = Object.assign(document.createElement('iframe'), { title: 'Asset pack preview', src: `view.html?${q}` });
-    if (state.view === 'sheet') Object.assign(next.style, { left: `${left + 8}px`, top: `${TOP}px`, width: `calc(100% - ${left + 8}px)`, height: `calc(100% - ${TOP + bottom}px)` });
+    if (state.view === 'sheet') Object.assign(next.style, {
+      left: `${left + 8}px`, top: `${top}px`,
+      width: `calc(100% - ${left + 16}px)`, height: `calc(100% - ${top + bottom}px)`,
+    });
     stage.append(next);
     show(++loading, next, nextShape);
   }, 200);
@@ -252,6 +263,7 @@ async function show(id, next, nextShape) {
   next.classList.add('shown');
   const old = frame;
   frame = next;
+  fitScene();
   shown = id;
   shape = nextShape;
   setTimeout(() => old?.remove(), 400);
@@ -288,7 +300,7 @@ function tools() {
   $('spin').setAttribute('aria-pressed', Boolean(viewer?.spinning));
   $('walk').setAttribute('aria-pressed', Boolean(viewer?.walking));
   $('sky').setAttribute('aria-pressed', Boolean(viewer?.cycling));
-  if (viewer && hint) {
+  if (viewer && hint && !narrow.matches) {
     hint = false;
     say('Drag to rotate · scroll or pinch to zoom · right-drag to pan');
     setTimeout(() => status.textContent.startsWith('Drag') && say(''), 4500);
@@ -310,6 +322,7 @@ $('walk').onclick = () => {
   const viewer = frame.contentWindow.viewer;
   viewer.walk(!viewer.walking);
   if (viewer.walking) {
+    if (narrow.matches) togglePanel(false);
     frame.contentWindow.focus(); // the keys go to the scene's page
     say(`${matchMedia('(pointer: coarse)').matches ? 'Drag the pad to walk' : 'WASD or arrows to walk'} · the same colliders as the files`);
     setTimeout(() => / to walk · /.test(status.textContent) && say(''), 4500);
@@ -323,16 +336,43 @@ $('snap').onclick = () => {
   Object.assign(document.createElement('a'), { href: url, download: `${state.theme}-${state.scene}.png` }).click();
 };
 $('full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+$('full').hidden = !document.fullscreenEnabled;
+
+function fitScene() {
+  const { left, bottom, top } = pad();
+  frame?.contentWindow.viewer?.setPad(left, bottom, narrow.matches ? top : 0);
+}
+
+let lastPreviewSize = '';
+function updatePreviewLayout() {
+  const toolbarBottom = Math.ceil(toolbar.getBoundingClientRect().bottom);
+  document.documentElement.style.setProperty('--toolbar-bottom', `${toolbarBottom}px`);
+  const { left, bottom, top } = pad();
+  const size = [stage.clientWidth, stage.clientHeight, left, bottom, top, narrow.matches].join();
+  if (size === lastPreviewSize) return;
+  lastPreviewSize = size;
+  if (base && state.view === 'sheet') render();
+  else fitScene();
+}
+
 function togglePanel(open) {
+  if (open === !panel.classList.contains('closed')) return;
+  const returnFocus = !open && panel.contains(document.activeElement);
   panel.classList.toggle('closed', !open);
-  setTimeout(() => {
-    const { left, bottom } = pad();
-    frame?.contentWindow.viewer?.setPad(left, bottom);
-    if (state.view === 'sheet') render(); // the sheet is a still drawn for its width
-  }, 320);
+  panel.inert = !open;
+  menu.setAttribute('aria-expanded', open);
+  menu.title = open ? 'Hide settings' : 'Show settings';
+  menu.setAttribute('aria-label', menu.title);
+  if (returnFocus) menu.focus();
+  if (open && !narrow.matches) $('hide').focus();
+  updatePreviewLayout();
 }
 $('hide').onclick = () => togglePanel(false);
-$('menu').onclick = () => togglePanel(true);
+menu.onclick = () => togglePanel(panel.classList.contains('closed'));
+const previewObserver = new ResizeObserver(updatePreviewLayout);
+for (const el of [stage, toolbar, panel]) previewObserver.observe(el);
+narrow.addEventListener('change', updatePreviewLayout);
+updatePreviewLayout();
 $('reset').onclick = () => load({ theme: state.theme, scene: state.scene, view: state.view });
 $('share').onclick = async () => {
   await navigator.clipboard.writeText(location.href);

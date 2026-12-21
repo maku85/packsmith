@@ -30,7 +30,7 @@ export function findChrome({ platform = process.platform, env = process.env, exi
  * Open `query` on the viewer at w×h; resolves once the page sets data-ready. A library the CDN loses
  * is asked for again: the page itself would wait for it in silence. quiet: ms without a byte before that.
  */
-export async function openPage(query, [w, h], path = '/view.html', { quiet = 10_000 } = {}) {
+export async function openPage(query, [w, h], path = '/view.html', { quiet = 10_000, mobile = false } = {}) {
   mkdirSync(OUT, { recursive: true });
   // Free ports, picked by the system: runs side by side (the tests) must not meet on one.
   const server = await serve(0);
@@ -102,7 +102,8 @@ export async function openPage(query, [w, h], path = '/view.html', { quiet = 10_
 
     await send('Runtime.enable');
     await send('Network.enable');
-    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+    if (mobile) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
     await send('Page.navigate', { url: `${origin}${path}?${query}` });
     const deadline = Date.now() + 90_000;
     let tries = 3;
