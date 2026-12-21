@@ -27,8 +27,8 @@ Do only the steps the request needs. If it matches more than one row, combine th
 | use an exported pack in Godot | nothing to generate: follow `godot/README.md` |
 
 1. **Plan** the detail level (see Triangles: ask the user if they have not said; default
-   `standard`), then 14–20 assets that cover the theme: 3–4 ground tiles (plus the three shore tiles if
-   it has water), 4–6 structures, 3–4 nature pieces, 4–6 props. A pack someone can build a level with, not a gallery of heroes.
+   `standard`), then 14–20 assets that cover the theme: 3–4 ground tiles (the three shore
+   tiles of a theme with water, and road bends or crossings, come on top of the 20), 4–6 structures, 3–4 nature pieces, 4–6 props. A pack someone can build a level with, not a gallery of heroes.
 2. **Write the style** `styles/<style>.json` (see Style). One style first; add a second
    only after the first works.
 3. **Write the theme** `themes/<theme>.js` exporting `ASSETS` and `layout(place)`.
@@ -155,7 +155,7 @@ kit does not do (straw, fur, lettering). Tell the user where the pack falls shor
 - **Water**: the surface of `tile-water` is at y = −0.05 (`surface` in `k.shore` moves it; give every
   water tile of a theme the same one), and waves lift and lower it by up to 1.4 cm. Things that float set `base` on the
   asset: their lowest point is moved there and checked. Hulls (boats, buoys, a ship): `base: -0.15`,
-  so they sit in the water. Flat floaters (lily pads, leaves, a raft): just under the surface, e.g.
+  so they sit in the water, an open boat's floor above y = −0.03 or the waves show inside. Flat floaters (lily pads, leaves, a raft): just under the surface, e.g.
   `base: -0.07` for a 2 cm pad. What stands on the bottom (a jetty, a house on piles, a rock in the
   sea) sets `base` too, about `-0.12`, with `bob: false`, or it rocks like a boat: build it up from y = 0
   and it is lowered for you; a `collider` list is not, so count its heights from the ground. Never add hidden parts to reach a lower base: they ship in the file.
@@ -188,8 +188,10 @@ kit does not do (straw, fur, lettering). Tell the user where the pack falls shor
   overhang: it fills the gaps. In a list, give `shape` per entry (`elven-arch` in `themes/fantasy.js`).
 - **Things to push**: `dynamic: true` exports a rigid body (Godot: `RigidBody3D`) instead of a
   static one, its mass from the collider's volume at 300 kg/m³, a hollow wooden thing;
-  `dynamic: { mass: 80 }` (kg) sets it. For crates, barrels, jars: small things that stand alone
-  on the ground. Not for what is `sway`ing, floating or fixed to the ground. The engine's player
+  `dynamic: { mass: 80 }` (kg) sets it. Give it a `collider` of your own if something sticks out on one
+  side (a tap, a rope): the default box would be off its centre. For crates, barrels, jars: small things that stand alone
+  on the ground, no taller than about 1.5 × their width: a taller one tips over at the first push
+  instead of sliding, and fails the playtest. Not for what is `sway`ing, floating or fixed to the ground. The engine's player
   must push: `godot/walker.gd` shows how, and the playtest checks that each one gives way.
 - **Triangles**: the user picks a detail level; the budgets are for a smooth style, and a
   sharp, low-facet style lands at a fifth of them without changes to the theme.
@@ -219,7 +221,7 @@ kit does not do (straw, fur, lettering). Tell the user where the pack falls shor
   | a window with a frame of 2×2 panes | ~110: ten of them are nearly half a building; plain panes at the back |
   | `k.carve` | ~16 per opening in a flat wall: cheap, use it |
   | `k.fuse` | ~5 × surface area ÷ edge²: a 1 m ball ~1,600 at the default edge, ~3,300 at `edge: 0.07`, ~14,000 at `0.035` |
-  | `k.fuse`, `k.deform`, `k.smooth` output | merged where nearly flat (Manifold's simplify, error ≤ a tenth of the edge): already counted above. `o.simplify: 0.01` (metres of allowed error) merges more on hidden or tiny parts; more than ~a third of the edge facets the surface |
+  | `k.fuse`, `k.deform`, `k.smooth` output | merged where nearly flat (Manifold's simplify, error ≤ a tenth of the edge): already counted above. `o.simplify: 0.01` (metres of allowed error) merges more on hidden or tiny parts; more than ~a third of the edge facets the surface. A sheet thinner than ~2 cm (a palm leaf, a sail) can fall apart at the default: `simplify: 0.004` |
   | `k.deform` | ~2 × surface area ÷ edge²: a 1.4 m trunk ~650, a 1 m roof slab ~3,000 at the default edge (a low-poly style ÷ 5–10) |
 
   Pass `sharp: true` to every thin part (planks, rails, slats, trims, sails): nobody sees their
@@ -254,7 +256,7 @@ waves of neighbouring tiles meet; start everything else at a random time. `k.fla
 `k.tuft` (kit table) move by themselves the same way: a flicker, rising puffs, grass in the wind.
 
 `light: true` on a real light source (a lamp post, a torch, a campfire, a brazier) exports a point
-light at the centre of its `glow` parts (`light: { range: 4, intensity: 3 }` to tune it; Godot: an
+light at the centre of its `glow…` parts, in the first one's colour (`light: { range: 4, intensity: 3 }` to tune it; Godot: an
 OmniLight3D). Not on houses for their windows: a light per window floods a level and costs frames.
 `pack.json` lists each asset's `light` and `animation`, and in `still` the variant files that do
 not move (a house whose variant has no smoking chimney).
@@ -273,7 +275,8 @@ from `k.variant` (0 for `<name>`, 1 for `<name>-2`…): e.g. `const form = ['con
 and keep `k.rand()` for sizes and details on top of it.
 
 In `layout`, `place('cabin', …)` takes the asset's next variant in turn (each asset counts its
-own), and `place('cabin-2', …)` asks for that one.
+own), `place('cabin-1', …)` asks for the first and `place('cabin-2', …)` for the second. Name the
+variant wherever it matters: a tile with a kerb on one side, a hero in front.
 
 ## Theme file
 
@@ -290,12 +293,13 @@ export const ASSETS = [
 /** A 10×10 showcase: place(assetName, [col, row], rotationY, y = 0). [0, 0] is the top corner of
  *  the image; col runs along +x (toward the bottom-right), row along +z (toward the bottom-left).
  *  The cell is the asset's centre: a 2×2 asset goes on a half cell, [1.5, 1.5] covers cells 1–2.
+ *  The camera is fixed: about 3 m of height fits in the frame at the far corner, [0, 0], more in front of it.
  *  Seen from the +x +z corner: a tall row hides what is behind it, so put low things in front.
  *  y stands one asset on another: place('shuttle', [1, 1], 0.4, 0.046) on a pad 4.6 cm tall. */
 export function layout(place) { /* tiles on every cell first, then the pieces */ }
 ```
 
-`kind` is one of `tile`, `structure`, `nature`, `prop`.
+`kind` is one of `tile`, `structure`, `nature`, `prop`; it sets the budget. A vehicle is a `structure`.
 
 ## The style kit `k`
 
@@ -313,16 +317,16 @@ Every shape takes a palette **role** (not a colour) and options `{ at: [x,y,z], 
 | `k.lathe([[r, y], …], role, o)` | profile spun around y, in either order: barrels, bottles, domes. `o.turn` (degrees) spins only part of the way, from +x toward −z, into a closed solid with flat ends: half domes, curved walls, mudguards; an arch is a ring profile `[[0.4, -0.1], [0.55, -0.1], [0.55, 0.1], [0.4, 0.1]]` with `turn: 180, rot: [Math.PI / 2, 0, 0]` |
 | `k.extrude([[x, y], …], depth, role, o)` | 2D outline in the xy plane pushed along z, centred; points in either winding order; `o.holes` for openings: roofs, hulls, arches, sails. `o.twist` (degrees the far end turns about z) and `o.taper` (the far end's scale, a number or `[x, y]`; 0 a point): twisted columns, screws, horns, tapering chimneys and spires, far cheaper than `k.deform` (slices only along z). Both act about `[0, 0]`: draw the outline around it, then turn the part upright with `rot: [-Math.PI / 2, 0, 0]` (z becomes +y). `o.round` (metres) rounds every corner of the outline, outer and inner: table tops, signs, steps, window frames, smoothed slabs (parts thinner than 2 × round vanish). `o.hull: true` replaces the outline with the convex hull of its points: a flagstone or slab from 5–8 scattered points |
 | `k.planks(w, d, role, o)` | boards running along x, laid side by side over d: decks, jetties, bridges, floors (`o.board` width). Returns a group, which `k.carve` cannot cut: for a boarded wall with windows, carve a plain `k.box` wall and lay `k.box` boards or battens on it, stopping at the openings |
-| `k.shingles(w, l, role, o)` | rows of shingles over w × l in the xz plane, rows stacked toward +z; nest in a group turned onto each roof slope (`o.tile` splits rows into tiles: more detail, more triangles; every other row stops half a tile short at one side, so put a slab of the same colour under it). They stand about `1.6 * k.chunk(0.025) + 0.06 * row` off that slab: anything lying on the roof (snow, moss, a skylight) starts there, or a chunky style swallows it. For thatch, a dozen uneven courses, not a few even ones, which read as boards |
+| `k.shingles(w, l, role, o)` | rows of shingles over w × l in the xz plane, centred on x, the first row at z = 0 and the next toward +z; nest in a group turned onto each roof slope (`o.tile` splits rows into tiles: more detail, more triangles; every other row stops half a tile short at one side, so put a slab of the same colour under it). They stand about `1.6 * k.chunk(0.025) + 0.06 * row` off that slab: anything lying on the roof (snow, moss, a skylight) starts there, or a chunky style swallows it. For thatch, a dozen uneven courses, not a few even ones, which read as boards |
 | `k.stones(w, h, role, o)` | a face of masonry in the xy plane facing +z, standing on its base centre: one on each face of a wall body (`o.alt` a second role for some stones, `o.course` row height) |
 | `k.carve(target, ...cutters)` | cuts cutters out of target and removes them. A cutter that misses is an error. Uses: doorways, recessed windows, a cannon's bore. Rounded box cutters cut square. Returns target. Every shape must be a closed solid |
-| `k.fuse(shapes, role, o)` | shapes melted into one smooth solid, as if modelled in clay: `['sphere', centre, r]`, `['ellipsoid', centre, [rx, ry, rz]]`, `['capsule', end, end, r]`, `['box', centre, [w, h, d], round]`. `o.blend` how far apart they melt (m, default 0.08): small (0.03–0.05) keeps clumps readable with a crease between them, large melts them into one mass. `o.lumpy` (0.02–0.05 m) dents the surface, for stone and earth. Mesh density follows the style's facets; parts thinner than its edge length (~extent ÷ facets, extent being the widest side of the shapes' bounds, blend included) blur away, so keep thin parts (legs, poles) as plain shapes. `o.edge` overrides the density: triangles grow with 1 ÷ edge² (half the edge, four times the triangles), so write it from the style (`extent / (1.5 * k.style.facets)` costs 2.25× the default; `extent / (0.7 * k.style.facets)` about half, for things that repeat, like rocks), never a fixed number that makes a low-poly style dense. Fused things that sit on the ground come out round underneath: carve them flat (`k.trim(rock, { below: 0 })`, as the rock in `themes/pirates.js`) |
+| `k.fuse(shapes, role, o)` | shapes melted into one smooth solid, as if modelled in clay: `['sphere', centre, r]`, `['ellipsoid', centre, [rx, ry, rz]]`, `['capsule', end, end, r]`, `['box', centre, [w, h, d], round]`. `o.blend` how far apart they melt (m, default 0.08): small (0.03–0.05) keeps clumps readable with a crease between them, large melts them into one mass. `o.lumpy` (0.02–0.05 m) dents the surface, for stone and earth. Mesh density follows the style's facets; parts thinner than its edge length (~extent ÷ facets, extent being the widest side of the shapes' bounds, blend included) blur away, so keep thin parts (legs, poles) as plain shapes. `o.edge` overrides the density: triangles grow with 1 ÷ edge² (half the edge, four times the triangles), so write it from the style (`extent / (1.5 * k.style.facets)` costs 2.25× the default; `extent / (0.7 * k.style.facets)` about half, for things that repeat, like rocks), never a fixed number that makes a low-poly style dense. Fused things that sit on the ground come out round underneath: carve them flat (`k.trim(rock, { below: 0 })`, as the `snow-bank` in `themes/lofoten.js`) |
 | `k.smooth(part, o)` | rounds every edge and corner of a closed shape by `o.round` m (default a third of its shortest side), like a bevel, without growing it: a pillow, a worn stone, a soft hull. Parts thinner than 2 × round vanish (a cone loses its tip). Cheap: a smoothed box ~200 triangles, less than a rounded `k.box` |
-| `k.deform(part, warp, o)` | bends any closed shape, as Blender's deform modifiers: `warp(p)` gets each point `[x, y, z]` (parent's frame) and changes it in place. Bend `p[0] += 0.3 * p[1] ** 2`, twist (rotate x, z by an angle growing with y), taper (scale x, z with y), sag `p[1] -= 0.05 * (1 - (2 * p[0]) ** 2)`, dents with `k.noise`. It first cuts the shape into triangles of about `o.edge` m (default its widest side ÷ the style's facets: write any override from `k.style.facets` or from the part's own size, never a fixed number). The cuts go every way, so the default doubles a trunk's triangles for a bend that needs only a few: for a bend, lean or sag along one axis give `edge: length / 4` (a trunk leaning: `edge: trunk / 4`). Deformed parts that touch others (logs in a stack) cut into each other: deform things that stand alone (a sail, an awning, a trunk). `o.smooth: true` (with `o.round`) rounds it first, for rocks and organic forms |
+| `k.deform(part, warp, o)` | bends any closed shape, as Blender's deform modifiers: `warp(p)` gets each point `[x, y, z]` (parent's frame) and changes it in place. Bend `p[0] += 0.3 * p[1] ** 2`, twist (rotate x, z by an angle growing with y), taper (scale x, z with y), sag `p[1] -= 0.05 * (1 - (2 * p[0]) ** 2)`, dents with `k.noise`. A billowing sail or a flag is a thin `k.extrude` bent this way. A warp that mirrors (`p[0] *= -1`) turns the faces inside out. It first cuts the shape into triangles of about `o.edge` m (default its widest side ÷ the style's facets: write any override from `k.style.facets` or from the part's own size, never a fixed number). The cuts go every way, so the default doubles a trunk's triangles for a bend that needs only a few: for a bend, lean or sag along one axis give `edge: length / 4` (a trunk leaning: `edge: trunk / 4`). Deformed parts that touch others (logs in a stack) cut into each other: deform things that stand alone (a sail, an awning, a trunk). `o.smooth: true` (with `o.round`) rounds it first, for rocks and organic forms |
 | `k.trim(part, { below, above })` | cuts a closed shape flat at those heights (parent's frame): a fused rock or stump sitting flat on the ground, a log sawn level, a dome cut off |
 | `k.branch(height, radius, role, o)` | a branching wood grown as one solid, returns `{ part, tips }`; the tips (`{ at, dir, r }`) are where the canopy goes, e.g. `k.fuse(tips.map((t) => ['sphere', t.at, 0.22]), 'foliage', …)`. `o.levels` (2) splits, `o.split` (3) branches each, `o.spread` (0.6 rad), `o.shrink` (0.65), `o.taper` (0.6), `o.lift` (+ up, − droop), `o.wobble` (crooked), `o.lead` (a leader goes on up). Forms: oak `{ spread: 0.7 }` with a clump per tip; acacia `{ split: 2, shrink: 0.6, lift: 0.05 }` with flat clumps; poplar `{ spread: 0.3, lead: true, lift: 0.3 }` with tall clumps; dead tree `{ levels: 3, split: 2, wobble: 0.35 }`. Use it where the wood shows (see `tree-oak` in `themes/village.js`, `acacia` in `themes/oasis.js`, `snag` in `themes/lumbercamp.js`). How far it reaches varies with the seed: check every variant against the footprint, and lower `spread` or `shrink` if one spills. Under a dense round canopy it is hidden triangles. ~300–700 triangles for 2 levels, ~650 for 3 |
 | `k.flame(r, h, role, o)` | a fire `r` wide and `h` tall: a tall core in `o.core` ('glow', lit by `light: true`) and `o.tongues` (4) shorter tongues in `role` leaning out round it, flickering in the animation. ~150–250 triangles. On top of the logs of a campfire, brazier or torch (`campfire` in `themes/lumbercamp.js`) |
-| `k.smoke(role, o)` | `o.puffs` (4) puffs of `o.r` (0.07 m) that rise `o.rise` (0.6 m) from `o.at`, drifting and swelling, then fade, one after another: chimneys, campfires, forges. Role `smoke` is optional (pale grey by default). Parts of nothing: the checks skip it for floating and hidden. Put it on the top of a chimney or just over a fire, in the asset (the bounds grow by the rise). ~80 triangles |
+| `k.smoke(role, o)` | `o.puffs` (4) puffs of `o.r` (0.07 m) that rise `o.rise` (0.6 m) from `o.at`, drifting and swelling, then fade, one after another: chimneys, campfires, forges. Role `smoke` is optional (pale grey by default). Parts of nothing: the checks skip it for floating and hidden. Put it on the top of a chimney or just over a fire, in the asset (the bounds grow by the rise). ~80 triangles a puff |
 | `k.tuft(role, o)` | a clump of `o.blades` (5) bent grass blades, `o.h` (0.14 m) tall, swaying in the wind, the sway running across the level so neighbouring tufts sway together. The blades are 4 cm wide at any height. ~30 triangles: 3–5 a grass tile instead of cones (`tile-grass` in `themes/village.js`) |
 | `k.hull(items, role, o)` | convex hull, like shrink-wrap, of points `[x, y, z]` and/or kit shapes (they are used up): faceted rocks, crystals, gems, ice from 6–12 scattered points (~20–40 triangles), or one solid over parts (two balls make a capsule, a ball over a cylinder a pestle). Convex only: no dents, so join several for a jagged rock. Points scattered in a box make a wedge; for a rock spread them around a squashed ball, each at a random radius (0.8–1.2) |
 | `k.noise(x, y, z)` | smooth noise in −1…1, the same for the same asset and seed; features ~1 m apart, scale the point for finer: `k.noise(x * 4, y * 4, z * 4)` |
@@ -333,9 +337,7 @@ Every shape takes a palette **role** (not a colour) and options `{ at: [x,y,z], 
 | `k.style` | the style JSON, e.g. `k.style.roofPitch` |
 | `k.variant` | which variant is being built: 0, 1, 2… (see Variants) |
 
-What the kit cannot make, and what to do instead:
-- **Curved sheets** (billowing sails, flags, cloth): a thin `k.extrude` outline with a curved
-  edge, tilted a little with `rot`; or two or three panels at slight angles.
+What takes a particular tool:
 - **One continuous organic mass** (roots flaring into a stump, a creature's body, a mushroom, a
   snow drift, boulders grown together and sunk into the ground with `k.carve`): `k.fuse`, not
   overlapping blobs. Keep the blend small where the parts should still read as parts. Not for
@@ -359,7 +361,9 @@ roof heights through `k.style.roofPitch`. Then a new style changes the whole pac
 ```
 
 - `palette`: every role a theme uses must exist, plus `background` for the sheet. Roles are
-  yours to name (`sail`, `gold`, `rope`…). Special: `glow` is emissive (windows, lanterns);
+  yours to name (`sail`, `gold`, `rope`…). Special: `glow` is emissive (windows, lanterns), and so is
+  any role whose name starts with it, in its own colour (`glowNeon`, `glowRed`): a night scene needs two or
+  three. They render paler than written: pick them more saturated;
   `water` and `metal` are shinier.
 - `round` 0 (sharp) … 0.6 (soft); `facets` 5 (low-poly) … 16 (smooth); `flat` faceted shading;
   `chunk` 0.7 (slender) … 1.4 (chunky); `jitter` 0 (machined) … 1 (crooked, hand-made; it moves

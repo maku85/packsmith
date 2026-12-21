@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createSky } from './daynight.js';
+import { glows } from './kit.js';
 import { createWalker } from './walk.js';
 
 const KEY = 'packsmith-camera';
@@ -83,7 +84,7 @@ export function live({ renderer, scene, cam, draw, pieces }) {
       if (m.isPointLight) lights.push({ light: m, phase, base: m.intensity });
       if (!m.isMesh) return;
       const mat = m.material;
-      if (mat.name === 'glow' && !glow.some((g) => g.mat === mat)) glow.push({ mat, phase });
+      if (glows(mat.name) && !glow.some((g) => g.mat === mat)) glow.push({ mat, phase });
       if (mat.name === 'water' && !water.some((w) => w.mat === mat)) water.push({ mat, phase: obj.position.x * 0.9 + obj.position.z * 0.6 });
     });
   });

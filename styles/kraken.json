@@ -1,12 +1,15 @@
 {
   "name": "kraken",
-  "description": "Storm-night smugglers' den: sharp low-poly, flat-shaded, slender and crooked timber, black water, ember lights.",
+  "description": "Storm-night smugglers' den: sharp low-poly, steep and crooked, torn sails, black water, ember lights.",
   "palette": {
-    "sand": "#8a826c", "sandDark": "#625b4b", "grass": "#3c4a37", "water": "#1d3a4a", "waterDeep": "#0f2230",
-    "wood": "#5a4434", "woodDark": "#2b211b", "plank": "#76604a", "thatch": "#6b5a3e",
-    "cloth": "#9b9583", "flag": "#111114", "bone": "#d8d2bd", "accent": "#7d1f1f",
-    "stone": "#5e6066", "stoneDark": "#383a40", "metal": "#22252a", "gold": "#c9a233",
-    "foliage": "#3f5a3a", "foliageDark": "#283d2a", "glow": "#ff9a3c", "background": "#1b1f26"
+    "sand": "#8d8672", "sandDark": "#6a6352", "grass": "#41523f", "water": "#23494f", "wood": "#6d5240",
+    "woodDark": "#2f2520", "plank": "#8a705a", "bark": "#54463c", "thatch": "#7b6a4b", "thatchDark": "#574a35",
+    "plaster": "#7f8078", "shutter": "#2c6660", "paint": "#3a5557", "sail": "#8f8574", "sailBand": "#7a2826",
+    "flag": "#131317", "bone": "#e0dac6", "rope": "#94845f", "accent": "#8e2323", "flower": "#a04a63",
+    "stone": "#666a72", "stoneDark": "#42464e", "metal": "#23262c", "gold": "#c9a233", "foliage": "#46694a",
+    "foliageDark": "#2b4634", "flame": "#ff6a1f", "smoke": "#868a90", "glow": "#ffa040", "foam": "#b9c8c6",
+    "background": "#1b1f26"
   },
-  "round": 0.0, "facets": 6, "flat": true, "chunk": 0.75, "jitter": 1.0, "roofPitch": 1.45
+  "round": 0, "facets": 6, "flat": true, "chunk": 0.75, "jitter": 1, "roofPitch": 1.45,
+  "ao": 0.55, "gradient": 0.3, "vary": 0.14, "warmth": -0.4
 }

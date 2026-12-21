@@ -1,0 +1,16 @@
+{
+  "name": "neontide",
+  "description": "Neon night after the heat: hard low-poly facets, slender posts, tall fins, indigo shadow cut by magenta and cyan.",
+  "palette": {
+    "asphalt": "#38355a", "asphaltDark": "#25223f", "line": "#b9c3f5", "lineAlt": "#ffb23e", "kerb": "#8580b8",
+    "paving": "#5b568c", "pavingDark": "#3b3763", "sand": "#8a78ab", "sandDark": "#5f5185", "water": "#1f7fc0", "foam": "#8cf6ff",
+    "wallPink": "#c94b93", "wallMint": "#2d9aa6", "wallCream": "#7d69b8", "trim": "#d8d2ff", "accent": "#ff3d8b", "teal": "#14d6d2",
+    "concrete": "#6a6296", "concreteDark": "#423c69", "brick": "#96406a", "roof": "#332e57",
+    "glass": "#161c42", "glow": "#ff62c4", "glowLit": "#ffbe38", "glowNeon": "#2ff6ff", "glowRed": "#ff0a24", "glowBlue": "#1246ff", "glowGo": "#3dffa0", "metal": "#8a90c4", "dark": "#171426",
+    "red": "#ff3650", "blue": "#3f70ff", "paintA": "#ff2f5e", "paintB": "#8a4bff", "paintC": "#12c4b4",
+    "patrol": "#d5d9fa", "patrolDark": "#272b57", "trunk": "#7a5688", "trunkDark": "#49325e", "leaf": "#2fae90", "leafDark": "#1c6c70",
+    "flower": "#ff5aa8", "wood": "#a0688c", "woodDark": "#573860", "background": "#1b1436"
+  },
+  "round": 0, "facets": 7, "flat": true, "chunk": 0.8, "jitter": 0.4, "roofPitch": 1.45,
+  "ao": 0.6, "gradient": 0.35, "vary": 0.08, "warmth": -0.7
+}

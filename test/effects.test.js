@@ -54,3 +54,29 @@ test('what stands in the water does not bob, and a raised floor is not a walkway
     page.close();
   }
 });
+
+test('every glow… role shines in its own colour, and a restyle keeps it so', async () => {
+  const page = await openPage('scene=neontide&theme=boulevard&view=none', [400, 300]);
+  try {
+    const r = await page.evaluate(`(async () => {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const read = async (name) => {
+        const { b64 } = await pack.glb(name);
+        const g = await new GLTFLoader().parseAsync(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer, '');
+        const out = {};
+        g.scene.traverse((m) => { if (m.isMesh) out[m.material.name] = m.material.emissive.getHexString(); if (m.isPointLight) out.light = m.color.getHexString(); });
+        return out;
+      };
+      const [car, lamp] = [await read('patrol-car'), await read('street-lamp')];
+      restyle({ palette: { glowRed: '#112233', glow: '#445566' } });
+      return { car, lamp, after: await read('patrol-car'), lampAfter: await read('street-lamp') };
+    })()`);
+    assert.notEqual(r.car.glowRed, r.car.glowBlue);
+    assert.notEqual(r.car.glowRed, '000000');
+    assert.equal(r.car.dark, '000000');
+    assert.equal(r.lamp.light, r.lamp.glow);
+    assert.deepEqual([r.after.glowRed, r.lampAfter.glow, r.lampAfter.light], ['112233', '445566', '445566']);
+  } finally {
+    page.close();
+  }
+});

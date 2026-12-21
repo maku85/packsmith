@@ -13,7 +13,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { check } from './check.js';
-import { createKit } from './kit.js';
+import { createKit, glows } from './kit.js';
 import { lint, lintFootprint, lintLayout, lintPalette } from './lint.js';
 import { Trim, mergeParts } from './merge.js';
 import { motionClip } from './motion.js';
@@ -112,16 +112,21 @@ const made = new Map();
 let shown = null; // the live scene, when there is one
 /**
  * `light: true` (or { range, intensity }) on an asset: a point light at the centre of its glow
- * parts, in the glow colour, exported as KHR_lights_punctual (Godot: an OmniLight3D). For real
+ * parts, in the first one's colour, exported as KHR_lights_punctual (Godot: an OmniLight3D). For real
  * light sources only (lamps, fires, torches): a light behind every window would flood a level.
  */
+const glowOf = (obj) => {
+  let role = null;
+  obj.traverse((m) => (role ??= m.isMesh && glows(m.material.name) ? m.material.name : null));
+  return role;
+};
 function addLight(asset, obj) {
   if (!asset.light) return;
   const { range = 4, intensity = 3 } = asset.light === true ? {} : asset.light;
   const box = new THREE.Box3();
-  obj.traverse((m) => m.isMesh && m.material.name === 'glow' && box.expandByObject(m, true));
+  obj.traverse((m) => m.isMesh && glows(m.material.name) && box.expandByObject(m, true));
   if (box.isEmpty()) throw new Error(`${asset.name}: light: true needs a part in the 'glow' role to shine from`);
-  const light = new THREE.PointLight(style.palette.glow, intensity, range, 2);
+  const light = new THREE.PointLight(style.palette[glowOf(obj)], intensity, range, 2);
   light.name = `${asset.name}-light`;
   box.getCenter(light.position);
   obj.add(light);
@@ -131,7 +136,7 @@ const byName = Object.fromEntries(ASSETS.map((a) => [a.name, a]));
 const variantName = (a, v) => (v ? `${a.name}-${v + 1}` : a.name);
 const ITEMS = ASSETS.flatMap((a) => Array.from({ length: a.variants ?? 1 }, (_, v) => ({ a, v })));
 /**
- * The theme's showcase layout as placements. place('cabin-2', …) asks for that variant; place('cabin', …)
+ * The theme's showcase layout as placements. place('cabin-2', …) asks for that variant ('cabin-1' for the first); place('cabin', …)
  * takes the asset's next variant in turn, counted per asset, so the scene shows what a game would get.
  * skip: note a name nothing answers to and go on, instead of stopping there.
  */
@@ -140,7 +145,7 @@ function placements(skip = false) {
   const turn = {};
   theme.layout((name, cell, rot = 0, y = 0) => {
     const a = byName[name];
-    const item = a ? { a, v: (turn[name] = (turn[name] ?? -1) + 1) % (a.variants ?? 1) } : ITEMS.find(({ a, v }) => variantName(a, v) === name);
+    const item = a ? { a, v: (turn[name] = (turn[name] ?? -1) + 1) % (a.variants ?? 1) } : ITEMS.find(({ a, v }) => name === variantName(a, v) || (!v && name === `${a.name}-1`));
     if (!item) {
       const lost = `layout places "${name}", which is not an asset or a variant`;
       if (!skip) throw new Error(lost);
@@ -555,9 +560,9 @@ window.restyle = (o) => {
     root.traverse((m) => {
       if (m.isMesh && m.material.name in style.palette) {
         m.material.color.set(style.palette[m.material.name]);
-        if (m.material.name === 'glow') m.material.emissive.set(style.palette.glow);
+        if (glows(m.material.name)) m.material.emissive.set(style.palette[m.material.name]);
       }
-      if (m.isPointLight) m.color.set(style.palette.glow);
+      if (m.isPointLight) m.color.set(style.palette[glowOf(m.parent)]);
     });
   bg.set(style.palette.background);
   window.viewer?.setBackground(bg);

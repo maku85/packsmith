@@ -1,0 +1,16 @@
+{
+  "name": "sunbleach",
+  "description": "Hot golden late afternoon by the sea: sun-faded pastels, soft rounded corners, stocky posts, warm long shade.",
+  "palette": {
+    "asphalt": "#857a72", "asphaltDark": "#665c57", "line": "#fff3da", "lineAlt": "#f7b52c", "kerb": "#f0dfc2",
+    "paving": "#e3bd90", "pavingDark": "#b98d64", "sand": "#f7d891", "sandDark": "#d9a95f", "water": "#45c9bf", "foam": "#fff8e6",
+    "wallPink": "#f79c86", "wallMint": "#8ed6c0", "wallCream": "#fde2ad", "trim": "#fff5e0", "accent": "#f4633f", "teal": "#1c9c9c",
+    "concrete": "#d6b48c", "concreteDark": "#97765a", "brick": "#b9583a", "roof": "#b0917a",
+    "glass": "#2f5a70", "glow": "#ffc766", "glowLit": "#ffe29a", "glowNeon": "#ff5a8c", "glowRed": "#ee1c14", "glowBlue": "#1c52ea", "glowGo": "#3ed67c", "metal": "#94918f", "dark": "#3b3436",
+    "red": "#e2382b", "blue": "#2f66cf", "paintA": "#ee4a2b", "paintB": "#f3a531", "paintC": "#25aab4",
+    "patrol": "#fbf4e6", "patrolDark": "#2e3d5c", "trunk": "#b58a60", "trunkDark": "#825c3f", "leaf": "#7cb548", "leafDark": "#47843f",
+    "flower": "#ef3f7f", "wood": "#d9a066", "woodDark": "#8f5d3c", "background": "#ffd9a6"
+  },
+  "round": 0.5, "facets": 14, "flat": false, "chunk": 1.25, "jitter": 0.15, "roofPitch": 0.75,
+  "ao": 0.5, "gradient": 0.25, "vary": 0.05, "warmth": 0.8
+}

@@ -52,7 +52,7 @@ CC0 licences do not cover it.
 
 ## The other examples
 
-![Pirates, oasis, science fiction and fantasy scenes](docs/themes.jpg)
+![Six scenes: a pirate cove, a seaside city by day and by night, a desert oasis, an outpost in space, a fantasy glade](docs/themes.jpg)
 
 | Theme | Styles | |
 |---|---|---|
@@ -60,6 +60,7 @@ CC0 licences do not cover it.
 | `oasis` | saffron, mirage | a desert trading post around a pond |
 | `scifi` | redshift | an outpost on a rust-red planet |
 | `fantasy` | storybook, moonlit | a wizard's tower by an enchanted glade |
+| `boulevard` | sunbleach, neontide | a sunny, slightly seedy seaside city: streets, a motel, cars |
 | `lumbercamp` | edelweiss, woodcut | the alpine lake above |
 | `lofoten` | vinterlys, polarnatt | the fishing village above |
 | `village` | meadow, ember, frost, toybox | the reference theme the skill points agents to, written while building the kit |

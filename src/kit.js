@@ -24,6 +24,9 @@ const wasm = await Module();
 wasm.setup?.();
 const { CrossSection, Manifold, Mesh } = wasm;
 
+/** Roles that shine: `glow` and any other whose name starts with it (`glowNeon`), each in its own colour. */
+export const glows = (role) => role.startsWith('glow');
+
 /** A kit mesh, in its parent's frame (or the given one), as a closed Manifold solid. */
 export function toSolid(m, matrix = (m.updateMatrix(), m.matrix)) {
   // positions only, corners joined: a box or cylinder repeats them at every seam
@@ -184,7 +187,7 @@ export function createKit(style, seed = 1, variant = 0) {
   const mat = (role) => {
     if (!(role in style.palette) && !(role in FALLBACK)) throw new Error(`style ${style.name} has no colour for "${role}"`);
     if (!mats.has(role)) {
-      const glow = role === 'glow';
+      const glow = glows(role);
       mats.set(role, new THREE.MeshStandardMaterial({
         name: role,
         color: style.palette[role] ?? FALLBACK[role],

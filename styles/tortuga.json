@@ -1,12 +1,14 @@
 {
   "name": "tortuga",
-  "description": "Sunny Caribbean cove: warm sand, turquoise shallows, chunky rounded timber, red and gold accents.",
+  "description": "Sunny Caribbean cove: turquoise shallows, chunky rounded timber, golden thatch, red-striped sails.",
   "palette": {
-    "sand": "#f1d49a", "sandDark": "#d9b273", "grass": "#7cc45a", "water": "#3fc3cf", "waterDeep": "#1f8ea8",
-    "wood": "#b97a46", "woodDark": "#6e4428", "plank": "#d6a067", "thatch": "#e0b45c",
-    "cloth": "#f6ecd2", "flag": "#2a2a33", "bone": "#f4f1e6", "accent": "#d2453c",
-    "stone": "#bdb6a6", "stoneDark": "#8e877a", "metal": "#3e4148", "gold": "#ffc53d",
-    "foliage": "#4fae4a", "foliageDark": "#2f8540", "glow": "#ffcf6a", "background": "#f6ead4"
+    "sand": "#f6d692", "sandDark": "#dcb679", "grass": "#86c65c", "water": "#3fc3cf", "wood": "#bd7d48",
+    "woodDark": "#6e4428", "plank": "#dba970", "bark": "#a57a52", "thatch": "#e8bd62", "thatchDark": "#d3a048",
+    "plaster": "#f7eddd", "shutter": "#2f8f8c", "paint": "#23727e", "sail": "#f9e8c6", "sailBand": "#e2604a",
+    "flag": "#2a2a33", "bone": "#fbf9f1", "rope": "#cdb079", "accent": "#cb3a35", "flower": "#ff6f86",
+    "stone": "#c3bba9", "stoneDark": "#918a7c", "metal": "#3e4148", "gold": "#ffc53d", "foliage": "#58b54c",
+    "foliageDark": "#34903f", "flame": "#ff8a2b", "smoke": "#dad5cd", "glow": "#ffcf6a", "background": "#f6ead4"
   },
-  "round": 0.5, "facets": 12, "flat": false, "chunk": 1.3, "jitter": 0.4, "roofPitch": 0.8
+  "round": 0.5, "facets": 12, "flat": false, "chunk": 1.3, "jitter": 0.4, "roofPitch": 0.8,
+  "ao": 0.5, "gradient": 0.2, "vary": 0.09, "warmth": 0.35
 }

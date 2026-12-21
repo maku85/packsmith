@@ -14,7 +14,7 @@ const DIRS = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map(
   .filter((v) => v.lengthSq() === 1 || v.lengthSq() === 3)
   .map((v) => v.normalize());
 const SAMPLES = 32;
-const LEGS = [0.15, 0.5]; // metres above the base: where a player walking by meets an asset
+const LEGS = [0.15, 0.5]; // metres above the base: where a player walking by meets an asset (cut a hair lower: a 0.5 m collider counts)
 const REACH = 0.1; // metres a part may stick out past a collider set by hand
 // a part this many triangles or more, at this many per square metre of its surface, is a small
 // bit spending like a big one (a smooth style's rounded box: ~200/m², a fused rock ~450/m²)
@@ -157,7 +157,7 @@ function lintCollider(asset, pieces) {
   for (const h of LEGS) {
     let wall = null;
     for (const s of shells) {
-      const c = s.slice(base + h);
+      const c = s.slice(base + h - 1e-3);
       if (!wall) wall = c;
       else {
         const n = wall.add(c);
@@ -168,7 +168,7 @@ function lintCollider(asset, pieces) {
     }
     const room = wall.offset(REACH, 'Square');
     for (const p of parts) {
-      const c = p.solid.slice(base + h);
+      const c = p.solid.slice(base + h - 1e-3);
       const past = c.subtract(room);
       if (past.area() > 1e-4) out.add(p.name);
       c.delete();
