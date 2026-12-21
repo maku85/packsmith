@@ -1,5 +1,24 @@
 # Godot check
 
+## Automated verification
+
+After exporting a pack with `node scripts/export.mjs <style> <theme>`, run:
+
+```sh
+node scripts/verify-godot.mjs <style> <theme>
+```
+
+For example, `node scripts/verify-godot.mjs sunbaked oasis` imports the pack in a temporary
+Godot project, checks every asset and rebuilds the layout, then runs the collision and tile
+playtest. It prints each command's output and exits with an error code if a check fails or
+times out. The temporary project is removed after the run. Use `--keep` to retain it for
+inspection, or `--godot /path/to/godot` or `GODOT=/path/to/godot` if Godot is not on `PATH`.
+This needs Godot 4.8 or newer.
+
+The headless asset check validates the files and rebuilds the layout without waiting for a
+rendered frame. It skips only the visual screenshot. Run `godot --path <project>` in a desktop
+session to save and inspect `scene.png`.
+
 Imports an exported pack in Godot 4, checks every asset against `pack.json` (footprint, base,
 tile span, materials, colliders, lights, animations), rebuilds the showcase layout and saves
 `scene.png` from the preview angle.

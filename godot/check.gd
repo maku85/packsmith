@@ -106,6 +106,10 @@ func _ready() -> void:
 		inst.position = Vector3(p.cell[0] - 4.5, p.get("y", 0.0), p.cell[1] - 4.5)
 		inst.rotation.y = p.rot
 		add_child(inst)
+	if DisplayServer.get_name() == "headless":
+		print("scene: layout rebuilt; screenshot skipped in headless mode")
+		get_tree().quit(1 if bad else 0)
+		return
 	var sun := DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	add_child(sun)
