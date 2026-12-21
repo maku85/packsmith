@@ -46,7 +46,13 @@ if (params.has('style')) applyEdits(JSON.parse(params.get('style')), [...Object.
 const view = params.get('view') ?? 'sheet';
 const themeName = params.get('theme') ?? 'village';
 if (!/^[a-z0-9-]+$/.test(themeName)) throw new Error(`bad theme name: ${themeName}`);
-const theme = await import(`../themes/${themeName}.js`);
+let theme = await import(`../themes/${themeName}.js`);
+if (style.design !== undefined) {
+  const { designs = {} } = theme;
+  if (typeof style.design !== 'string' || !Object.hasOwn(designs, style.design))
+    throw new Error(`style "${name}" refers to unknown design ${JSON.stringify(style.design)} for theme "${themeName}"`);
+  theme = await designs[style.design]();
+}
 const { ASSETS } = theme;
 const { byName, byVariant, items: ITEMS } = readCatalog(theme, themeName);
 
@@ -62,7 +68,7 @@ const draft = params.has('draft');
 const problems = new Set();
 /** The error, naming the variant and, if the theme's code raised it, the line. */
 function named(err, asset, variant) {
-  const line = /themes\/[\w-]+\.js[^:\s]*:\d+/.exec(err.stack ?? '')?.[0];
+  const line = /themes\/(?:[\w-]+\/)*[\w-]+\.js[^:\s]*:\d+/.exec(err.stack ?? '')?.[0];
   return new Error(`${variantName(asset, variant)}: ${err.message.replace(`${asset.name}: `, '')}${line ? ` (${line})` : ''}`);
 }
 /** Stands in for an asset whose build failed: a red box on its footprint. */

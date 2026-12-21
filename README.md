@@ -57,7 +57,7 @@ CC0 licences do not cover it.
 | Theme | Styles | |
 |---|---|---|
 | `pirates` | tortuga, kraken | a cove with a ship, a pier and a watchtower |
-| `oasis` | saffron, mirage | a desert trading post around a pond |
+| `oasis` | saffron, mirage, sunbaked, violet-dusk | the original desert trading post and a second market layout with a caravan gate and lanterns |
 | `scifi` | redshift | an outpost on a rust-red planet |
 | `fantasy` | storybook, moonlit | a wizard's tower by an enchanted glade |
 | `boulevard` | sunbleach, neontide | a sunny, slightly seedy seaside city: streets, a motel, cars |
@@ -66,6 +66,10 @@ CC0 licences do not cover it.
 | `village` | meadow, ember, frost, toybox | the reference theme the skill points agents to, written while building the kit |
 
 All but `village` started as one request to an agent; some were improved later.
+
+In the Studio, `oasis` offers four styles under one theme. `saffron` and `mirage` use the
+original layout, and `sunbaked` and `violet-dusk` use the alternate market layout. To export
+the market at dusk, run `node scripts/export.mjs violet-dusk oasis`.
 
 ## Use it with your agent
 

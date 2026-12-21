@@ -1,0 +1,18 @@
+{
+  "name": "sunbaked",
+  "design": "market",
+  "description": "Honey-colored sand, rounded adobe, jade palms and a cool blue-green pond.",
+  "palette": {
+    "sand": "#e9b875", "trail": "#d4975e", "bed": "#b58753",
+    "paving": "#ead2a3", "stone": "#c18a61", "adobe": "#ffdaa0",
+    "terracotta": "#b95439", "terracottaLight": "#df8758",
+    "wood": "#a0653e", "woodDark": "#624037",
+    "cloth": "#cb5446", "clothAlt": "#287e82", "linen": "#fff0be",
+    "jade": "#488052", "leaf": "#7da85b", "reed": "#8f983e",
+    "fruit": "#b36330", "brass": "#b97c38",
+    "water": "#66cfb9", "foam": "#c0e8cc",
+    "glow": "#ffbe56", "glowShop": "#ffd98c", "background": "#fbdfb2"
+  },
+  "round": 0.56, "facets": 14, "flat": false, "chunk": 1.24, "jitter": 0.31,
+  "roofPitch": 0.85, "ao": 0.47, "gradient": 0.32, "vary": 0.045, "warmth": 0.4
+}

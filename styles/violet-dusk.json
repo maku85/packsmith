@@ -1,0 +1,18 @@
+{
+  "name": "violet-dusk",
+  "design": "market",
+  "description": "A low-poly twilight palette of violet sand, cool teal water, coral cloth and amber lanterns.",
+  "palette": {
+    "sand": "#947084", "trail": "#725868", "bed": "#5c506b",
+    "paving": "#c0a3ab", "stone": "#745b73", "adobe": "#c4959c",
+    "terracotta": "#923f61", "terracottaLight": "#bc7180",
+    "wood": "#714457", "woodDark": "#422d47",
+    "cloth": "#d35d74", "clothAlt": "#3e708f", "linen": "#e9c2a8",
+    "jade": "#31655e", "leaf": "#519081", "reed": "#578078",
+    "fruit": "#ba6c58", "brass": "#ad7652",
+    "water": "#4c8eb7", "foam": "#9cc9d7",
+    "glow": "#ffa23f", "glowShop": "#ffbb62", "background": "#503c60"
+  },
+  "round": 0.02, "facets": 6, "flat": true, "chunk": 1.02, "jitter": 0.49,
+  "roofPitch": 0.64, "ao": 0.57, "gradient": 0.42, "vary": 0.045, "warmth": -0.75
+}

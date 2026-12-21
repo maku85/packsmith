@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { shoreAt } from '../src/kit.js';
 
+export const designs = { market: () => import('./oasis/market.js') };
+
 const group = (parent, at = [0, 0, 0], rot = [0, 0, 0]) => {
   const g = new THREE.Group();
   g.position.set(...at);

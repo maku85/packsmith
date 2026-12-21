@@ -14,6 +14,11 @@ for (const [theme, styles] of Object.entries(PAIRS)) for (const style of styles)
     const ok = out.split('\n').filter((l) => l.endsWith('re-imported: ok'));
     assert.equal(ok.length, meta.assets.reduce((n, a) => n + a.variants, 0));
     assert.ok(meta.layout.length > 0);
+    if (theme === 'oasis') {
+      const market = ['sunbaked', 'violet-dusk'].includes(style);
+      assert.equal(meta.assets.some(({ name }) => name === 'caravan-gate'), market);
+      assert.equal(meta.assets.some(({ name }) => name === 'camel'), !market);
+    }
   });
 }
 

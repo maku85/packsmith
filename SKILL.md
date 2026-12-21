@@ -22,8 +22,8 @@ Do only the steps the request needs. If it matches more than one row, combine th
 |---|---|
 | a new pack | every step |
 | a pack from a reference image (a sketch, concept art, a photo, a screenshot) | every step, planned from the image: see From a reference image |
-| a new style for an existing theme | read the theme and one of its styles, then step 2 (a colour for every palette role the theme uses), add the style to the theme's list in `themes/index.json`, steps 4–6. Do not edit the theme: its other styles share it |
-| add or fix an asset in an existing theme | edit only that asset (and `layout`, to place a new one), then steps 4–6 for every style the theme has in `themes/index.json`: they all change. A new palette role goes in each of those styles |
+| a new style for an existing theme | read the theme and the style you are starting from. In step 2, keep its `design` key if present and provide a colour for every role that asset catalog uses. Add the style to `themes/index.json`, then run steps 4–6 |
+| add or fix an asset in an existing theme | edit the asset and update `layout` if its placement changes. In `themes/index.json`, find the styles that use the changed catalog and run steps 4–6 for each. Add any new palette role to those styles |
 | use an exported pack in Godot | nothing to generate: follow `godot/README.md` |
 
 1. **Plan** the detail level (see Triangles: ask the user if they have not said; default
@@ -285,6 +285,11 @@ own), `place('cabin-1', …)` asks for the first and `place('cabin-2', …)` for
 variant wherever it matters: a tile with a kerb on one side, a hero in front.
 
 ## Theme file
+
+A theme can expose an alternate asset catalog and layout to several styles. For example,
+`themes/oasis.js` maps the `market` design to its own module. A style with
+`"design": "market"` selects that module, and a style without `design` uses the theme's main
+catalog and layout. Keep the design key when making a new palette for the same catalog.
 
 ```js
 import * as THREE from 'three';
