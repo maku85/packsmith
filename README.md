@@ -118,6 +118,9 @@ export. Run `node --test test/export-smoke.test.js` to verify them locally.
 - **Alive in the file**: plants sway, boats bob, flags swing, waves roll, rivers flow, fires burn and
   chimneys smoke in one looping animation, and lamps, torches and fires carry a point light, all
   exported in the `.glb`.
+- **Toon, if you want it**: a `toon` key in the style makes the pack cel-shaded, with flat light
+  and shadow bands and an ink outline, both in the `.glb` (unlit materials and outline geometry), not
+  a shader your engine has to supply.
 - **Shaded in the file**: contact shadows, light from above and colour variation are baked into
   vertex colours, so the assets look the same in your engine as in the preview.
 - **Engine-ready**: metres on a 1 m grid, origin at the base centre, front facing +z, footprints

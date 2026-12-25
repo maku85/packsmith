@@ -32,6 +32,7 @@ const HELP = {
   sat: 'Every colour more muted (left) or more vivid (right).',
   light: 'Every colour darker or lighter. Picking a single colour below keeps these and resets them.',
   flat: 'One flat shade per face, for a low-poly look.',
+  toon: 'Cel shading: unlit flat colours in light and shadow bands, and an ink outline. Doubles the triangles.',
 };
 const help = (key) => {
   const id = `help-${key}`;
@@ -48,7 +49,7 @@ const narrow = matchMedia('(max-width: 760px), (max-height: 480px) and (pointer:
 
 const state = { theme: 'village', scene: 'meadow', view: 'scene' };
 let base; // the style file as loaded
-let edits; // { knob: value, flat, palette: { role: colour } } on top of it
+let edits; // { knob: value, flat, toon, palette: { role: colour } } on top of it
 let frame = null; // the iframe on show
 
 function chips(el, values, selected, pick) {
@@ -145,23 +146,28 @@ const pageEdits = () => {
 /** A standalone style file: baked tuning plus explicit overrides, ready for scripts/export.mjs. */
 const styleFile = () => {
   const { palette = {}, ...overrides } = pageEdits();
-  return { ...base, ...overrides, palette: { ...base.palette, ...palette } };
+  const file = { ...base, ...overrides, palette: { ...base.palette, ...palette } };
+  if (!file.toon) delete file.toon; // switched off: no key, as in a style written without it
+  return file;
 };
 
 function controls() {
   const value = (k) => edits[k] ?? base[k] ?? KNOBS.find(([key]) => key === k)?.[5];
   $('knobs').replaceChildren(...KNOBS.map(([k, label, min, max, step]) => slider(k, label, min, max, step, value(k), (v) => ((edits[k] = v), render()))));
-  const flat = Object.assign(document.createElement('label'), { className: 'toggle' });
-  flat.dataset.key = 'flat';
-  const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: value('flat') });
-  box.onchange = () => {
-    edits.flat = box.checked;
-    render();
-  };
-  const [note, id] = help('flat');
-  box.setAttribute('aria-describedby', id);
-  flat.append('Faceted shading', box);
-  $('knobs').append(flat, note);
+  // toon on keeps the style's own ink and line, if it has them
+  for (const [key, label, on] of [['flat', 'Faceted shading', (c) => c], ['toon', 'Toon', (c) => c && (base.toon || {})]]) {
+    const row = Object.assign(document.createElement('label'), { className: 'toggle' });
+    row.dataset.key = key;
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: Boolean(value(key)) });
+    box.onchange = () => {
+      edits[key] = on(box.checked);
+      render();
+    };
+    const [note, id] = help(key);
+    box.setAttribute('aria-describedby', id);
+    row.append(label, box);
+    $('knobs').append(row, note);
+  }
 
   const swatches = {};
   const repaint = () => {

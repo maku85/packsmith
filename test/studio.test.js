@@ -90,3 +90,43 @@ test('colour and shading edits are instant, shape edits rebuild', async () => {
     page.close();
   }
 });
+
+test('the toon toggle rebuilds the pack unlit with an outline, and the style file keeps it', async () => {
+  const page = await openPage('', [1400, 900], '/index.html');
+  try {
+    const r = await page.evaluate(`(async () => {
+      const last = () => [...document.querySelectorAll('#stage iframe')].at(-1);
+      const before = last();
+      const box = document.querySelector('#knobs [data-key=toon] input');
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+      while (last() === before || last().contentDocument?.body?.dataset.ready !== '1') await new Promise((ok) => setTimeout(ok, 100));
+      const { GLTFLoader } = await last().contentWindow.eval("import('three/addons/loaders/GLTFLoader.js')");
+      const materials = async (name) => {
+        const { b64 } = await last().contentWindow.pack.glb(name);
+        const g = await new GLTFLoader().parseAsync(last().contentWindow.Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer, '');
+        const mats = new Set();
+        g.scene.traverse((m) => m.isMesh && mats.add(m.material));
+        return [...mats];
+      };
+      const mats = await materials('house');
+      const tile = await materials('tile-grass');
+      let saved;
+      const createUrl = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = (blob) => ((saved = blob), 'blob:toon-test');
+      const click = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = () => {};
+      document.getElementById('save-style').click();
+      HTMLAnchorElement.prototype.click = click;
+      URL.createObjectURL = createUrl;
+      return { unlit: mats.every((m) => m.isMeshBasicMaterial), outline: mats.some((m) => m.name === 'outline'), tileOutline: tile.some((m) => m.name === 'outline'), style: JSON.parse(await saved.text()), hash: location.hash };
+    })()`);
+    assert.ok(r.unlit, 'toon materials are unlit');
+    assert.ok(r.outline, 'the house has an outline');
+    assert.ok(!r.tileOutline, 'no outline on a tile: it would draw the grid');
+    assert.deepEqual(r.style.toon, {}, 'the style file switches toon on, with its defaults');
+    assert.match(decodeURIComponent(r.hash), /"toon":\{\}/, 'the link keeps the toggle');
+  } finally {
+    page.close();
+  }
+});

@@ -387,5 +387,15 @@ roof heights through `k.style.roofPitch`. Then a new style changes the whole pac
   positive warm and red, for sun or firelight; default 0, neutral).
   Low-poly faces have few vertices, so `ao` reads softer in a sharp, low-facet style.
 
+- `toon` (optional) `{ "ink": "#262a36", "line": 0.015, "shadow": 0.6 }`, every field optional: a
+  cel-shaded look that ships in the files. Materials become unlit (glTF `KHR_materials_unlit`), each
+  face gets one colour, in light or in shadow (`shadow` is how dark, 0 … 1) times three steps of `ao`
+  and `gradient`, and every non-tile asset gets an ink outline `line` metres wide (0 … 0.05; 0 for
+  none) as geometry, a turned-out copy of each part. A thin part gets a thinner line, at most 0.3 of
+  its thinnest side (ropes, shingles, planks), and a flat sheet (a flag) none. The outline roughly doubles each asset's
+  triangles, so budgets read over: lower `facets` to pay for it. Morphing parts (water, flames,
+  grass) get no outline. Unlit means the engine's lights and day/night no longer shade the pack.
+  The studio's Toon switch tries it on any style.
+
 A good style changes several knobs together toward one feeling: soft = round + many facets +
 chunky; harsh = sharp + few facets + flat + slender + high jitter.

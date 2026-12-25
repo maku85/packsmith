@@ -103,7 +103,7 @@ export function live({ renderer, scene, cam, draw, pieces }) {
     // windows and lanterns light up at night; water glints only in daylight
     for (const { light, phase, base } of lights) light.intensity = base * (0.3 + 1.7 * dark) * (1 + Math.sin(t * 9 + phase) * 0.08);
     for (const { mat, phase } of glow) mat.emissiveIntensity = (1.15 + Math.sin(t * 6 + phase) * 0.12 + Math.sin(t * 15.7 + phase) * 0.06) * (1 + 1.8 * dark);
-    for (const { mat, phase } of water) mat.emissive.copy(mat.color).multiplyScalar((0.08 + 0.06 * Math.sin(t * 1.8 + phase)) * (1 - 0.8 * dark));
+    for (const { mat, phase } of water) mat.emissive?.copy(mat.color).multiplyScalar((0.08 + 0.06 * Math.sin(t * 1.8 + phase)) * (1 - 0.8 * dark));
     if (walker.on) {
       // walk relative to the camera, and carry the camera along so orbit and zoom still work
       const moved = walker.step(Math.min(dt, 0.05), cam);

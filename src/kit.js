@@ -188,7 +188,9 @@ export function createKit(style, seed = 1, variant = 0) {
     if (!(role in style.palette) && !(role in FALLBACK)) throw new Error(`style ${style.name} has no colour for "${role}"`);
     if (!mats.has(role)) {
       const glow = glows(role);
-      mats.set(role, new THREE.MeshStandardMaterial({
+      // toon: unlit (glTF KHR_materials_unlit), the light is the bands baked by src/shade.js
+      if (style.toon) mats.set(role, new THREE.MeshBasicMaterial({ name: role, color: style.palette[role] ?? FALLBACK[role] }));
+      else mats.set(role, new THREE.MeshStandardMaterial({
         name: role,
         color: style.palette[role] ?? FALLBACK[role],
         emissive: glow ? style.palette[role] : 0x000000,
