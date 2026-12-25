@@ -75,6 +75,7 @@ Open `examples/dungeon-exploration/project.godot` in Godot and press **F5**.
 | `boulevard` | sunbleach, neontide | a sunny, slightly seedy seaside city: streets, a motel, cars |
 | `lumbercamp` | edelweiss, woodcut | the alpine lake above |
 | `lofoten` | vinterlys, polarnatt | the fishing village above |
+| `office` | officeink, afterhours | an open-plan office: desks with lit screens and lamps, booths, a meeting corner, a kitchen, a lounge |
 | `village` | meadow, ember, frost, toybox | the reference theme the skill points agents to, written while building the kit |
 
 All but `village` started as one request to an agent; some were improved later.
