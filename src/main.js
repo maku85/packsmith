@@ -532,6 +532,71 @@ window.pack = {
     })),
     layout: placements().map(({ a, v, cell, rot, y }) => ({ file: variantName(a, v), cell, rot, y })),
   }),
+  /**
+   * The asset as a sprite for a 2D isometric game: an exact 2:1 view from +x +z (+x to the
+   * bottom-right), transparent, `tile` px across a 1 m tile's diamond. The footprint's centre is on
+   * the image's vertical centre line and its front corner on the bottom edge, so a game anchors it
+   * there. outline: an ink colour round the silhouette, `line` px wide. turn: quarter turns, as in
+   * layout (1 puts the front toward the bottom-right); by default the asset's own `turn`, else 0.
+   * → PNG as base64.
+   */
+  sprite(fileName, { tile = 128, outline = null, line = 3, turn } = {}) {
+    const item = ITEMS.find(({ a, v }) => variantName(a, v) === fileName);
+    if (!item) throw new Error(`no asset ${fileName}`);
+    turn ??= item.a.turn ?? 0;
+    const { obj, error } = make(item.a, item.v);
+    if (error) throw error;
+    const scene = stage(3);
+    scene.background = null;
+    obj.rotation.y = (turn * Math.PI) / 2;
+    scene.add(obj);
+    // 2:1 pixel isometry: the camera 30° above the ground, 45° round
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+    cam.position.set(1, Math.SQRT2 * Math.tan(Math.PI / 6), 1).normalize().multiplyScalar(50);
+    cam.lookAt(0, 0, 0);
+    cam.updateMatrixWorld();
+    const seen = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse);
+    const b = new THREE.Box3().setFromObject(obj, true);
+    let half = 0;
+    let top = 0;
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+      const p = seen(x, y, z);
+      half = Math.max(half, Math.abs(p.x));
+      top = Math.max(top, p.y);
+    }
+    const [fw, fd] = turn % 2 ? [...item.a.footprint].reverse() : item.a.footprint;
+    const bottom = seen(fw / 2, 0, fd / 2).y;
+    const ppm = tile / Math.SQRT2; // a 1 m tile's diagonal lies across the view
+    const pad = outline ? line : 0;
+    const w = 2 * (Math.ceil(half * ppm) + pad);
+    const h = Math.ceil((top - bottom) * ppm) + pad;
+    Object.assign(cam, { left: -w / 2 / ppm, right: w / 2 / ppm, top: bottom + h / ppm, bottom });
+    cam.updateProjectionMatrix();
+    const SUPER = 3; // drawn larger, then shrunk: smooth edges at any size
+    const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    gl.toneMapping = renderer.toneMapping;
+    gl.shadowMap.enabled = true;
+    gl.setPixelRatio(1);
+    gl.setSize(w * SUPER, h * SUPER, false);
+    gl.render(scene, cam);
+    const paint = (from, fill) => {
+      const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+      const x = c.getContext('2d');
+      x.drawImage(from, 0, 0, w, h);
+      if (fill) Object.assign(x, { globalCompositeOperation: 'source-in', fillStyle: fill }).fillRect(0, 0, w, h);
+      return c;
+    };
+    const body = paint(gl.domElement);
+    gl.dispose();
+    const out = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const x = out.getContext('2d');
+    if (outline) {
+      const ink = paint(body, outline);
+      for (let i = 0; i < 16; i++) x.drawImage(ink, Math.cos((i * Math.PI) / 8) * line, Math.sin((i * Math.PI) / 8) * line);
+    }
+    x.drawImage(body, 0, 0);
+    return out.toDataURL('image/png').split(',')[1];
+  },
   async glb(fileName, { parts = false } = {}) {
     const item = ITEMS.find(({ a, v }) => variantName(a, v) === fileName);
     if (!item) throw new Error(`no asset ${fileName}`);
