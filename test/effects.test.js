@@ -43,6 +43,64 @@ test('k.flame, k.smoke, k.tuft and flowing water loop in the idle animation', as
   }
 });
 
+test("a river's banks meet, and the current runs downstream on both", async () => {
+  const page = await openPage('scene=meadow&view=none', [400, 300]);
+  try {
+    const r = await page.evaluate(`(async () => {
+      const THREE = await import('three');
+      const { createKit } = await import('/src/kit.js');
+      const { motionClip } = await import('/src/motion.js');
+      const style = { name: 't', palette: { grass: '#44aa44', water: '#3388cc', dirt: '#886644' }, round: 0, facets: 8, jitter: 0, chunk: 1, roofPitch: 1 };
+      // heights of the water at time t along one line of a tile, by place downstream (0 … 1)
+      const tile = (shape, flow, variant) => {
+        const g = new THREE.Group();
+        createKit(style, 3 + variant, variant).shore(g, shape, { land: 'grass', bed: 'dirt', water: 'water', flow });
+        const clip = motionClip({ name: 'x' }, g);
+        const mixer = new THREE.AnimationMixer(g);
+        mixer.clipAction(clip).play();
+        let sheet;
+        g.traverse((m) => m.isMesh && m.material.name === 'water' && m.geometry.morphAttributes.position && (sheet = m));
+        const v = new THREE.Vector3();
+        return (t, on, place) => {
+          mixer.setTime(t);
+          const line = new Map();
+          for (let i = 0; i < sheet.geometry.attributes.position.count; i++) {
+            const p = sheet.geometry.attributes.position;
+            if (on(p.getX(i), p.getZ(i))) line.set(place(p.getX(i), p.getZ(i)).toFixed(3), sheet.getVertexPosition(i, v).y);
+          }
+          return [...line].sort((a, b) => a[0] - b[0]);
+        };
+      };
+      const near = (a, b) => Math.abs(a - b) < 1e-4;
+      const [left, left2, left3, right, open] = [tile('edge', 'left', 0), tile('edge', 'left', 1), tile('edge', 'left', 2), tile('edge', 'right', 0), tile('open', true, 0)];
+      const out = { seam: 0, lines: 0, drift: {} };
+      const compare = (a, b) => { out.lines++; a.forEach(([at, y], i) => { out.seam = Math.max(out.seam, at === b[i][0] ? Math.abs(y - b[i][1]) : 1); }); };
+      for (const t of [0, 0.7, 1.9, 3.1]) {
+        const middle = (f, dir) => f(t, (x, z) => near(z, 0.5), (x) => 0.5 + dir * x);
+        compare(middle(left, 1), middle(right, -1)); // the two banks, midstream
+        // the variants in turn, and the first again after the last
+        for (const [a, b] of [[left, left2], [left2, left3], [left3, left]]) compare(a(t, (x) => near(x, 0.5), (x, z) => z), b(t, (x) => near(x, -0.5), (x, z) => z));
+        compare(middle(left, 1), open(t, (x) => near(x, 0.5), (x, z) => 0.5 + z)); // a bank and open water
+      }
+      // a wave running downstream: where it rises in time it falls along the way
+      for (const [name, f, dir] of [['left', left, 1], ['right', right, -1]]) {
+        let sum = 0;
+        for (let t = 0.1; t < 3.9; t += 0.1) {
+          const [a, b] = [t, t + 0.04].map((u) => f(u, (x, z) => near(z, 0.5), (x) => 0.5 + dir * x));
+          for (let i = 1; i < a.length; i++) sum += (b[i][1] - a[i][1]) * (a[i][1] - a[i - 1][1]);
+        }
+        out.drift[name] = sum;
+      }
+      return out;
+    })()`);
+    assert.equal(r.lines, 20);
+    assert.ok(r.seam < 1e-5, `neighbouring tiles meet (${r.seam} m apart)`);
+    assert.ok(r.drift.left < 0 && r.drift.right < 0, `both banks flow downstream (${JSON.stringify(r.drift)})`);
+  } finally {
+    page.close();
+  }
+});
+
 test('what stands in the water does not bob, and a raised floor is not a walkway', async () => {
   const page = await openPage('scene=vinterlys&theme=lofoten&view=none', [400, 300]);
   try {

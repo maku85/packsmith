@@ -76,7 +76,7 @@ Open `examples/dungeon-exploration/project.godot` in Godot and press **F5**.
 | `lumbercamp` | edelweiss, woodcut | the alpine lake above |
 | `lofoten` | vinterlys, polarnatt | the fishing village above |
 | `office` | officeink, afterhours | an open-plan office: desks with lit screens and lamps, booths, a meeting corner, a kitchen, a lounge |
-| `village` | meadow, ember, frost, toybox | the reference theme the skill points agents to, written while building the kit |
+| `village` | meadow, ember, frost, toybox | a riverside village: timber-framed houses, a watchtower, a gate over the road, a bridge; the reference theme the skill points agents to |
 
 All but `village` started as one request to an agent; some were improved later.
 
@@ -115,7 +115,7 @@ export. Run `node --test test/export-smoke.test.js` to verify them locally.
   shape language and one scale.
 - **Parametric**: the style is a JSON file (palette, roundness, facets, chunkiness, wobble, roof
   pitch, baked shading). Write a second one and the whole pack regenerates in it.
-- **Alive in the file**: plants sway, boats bob, flags swing, waves roll, rivers flow, fires burn and
+- **Alive in the file**: plants sway, boats bob, flags swing, waves roll, rivers run downstream, fires burn and
   chimneys smoke in one looping animation, and lamps, torches and fires carry a point light, all
   exported in the `.glb`.
 - **Toon, if you want it**: a `toon` key in the style makes the pack cel-shaded, with flat light
@@ -135,7 +135,8 @@ export. Run `node --test test/export-smoke.test.js` to verify them locally.
   extensions ignore them.
 - **Light to draw**: the still parts of each colour are joined into one mesh, and so are the grass
   tufts of a tile. `--parts` keeps them separate and named, to move them one by one.
-- **Level-ready**: shore tiles that turn a block of water cells into a curved pond or coast, and
+- **Level-ready**: shore tiles that turn a block of water cells into a curved pond or coast, bank
+  tiles for a straight river, and
   seeded variants (`cabin`, `cabin-2`, `cabin-3`) so a level does not repeat the same tree.
 - `pack.json` with each asset's footprint, base, collider and variants, and a showcase layout.
 

@@ -135,14 +135,22 @@ const SWELL = 0.014; // metres the water rises and falls at most
 // The light turns with the waves this many times more than their true slope: from above, height
 // alone barely shows, the glints are what read as waves.
 const GLINT = 4;
+const RIVER_GLINT = 14; // a river's waves are longer and lower, and its water paler: less would look still
 
 /**
- * Gives a water sheet in tile coordinates two morph targets that src/motion.js plays like
+ * Gives a water sheet in tile coordinates two morph targets per field that src/motion.js plays like
  * loop()'s: each point rises and falls by size·SWELL, field(x, z) giving { size, phase }, so the
- * waves travel where the phase grows. Normals follow the slope (GLINT times steeper), from the
- * field by finite differences. The rest shape sits halfway, so the weights stay 0…1.
+ * waves travel where the phase grows; several fields add up. Normals follow the slope (glint times
+ * steeper), from the field by finite differences. The rest shape sits halfway, so the weights stay 0…1.
  */
-function swell(g, field) {
+function swell(g, fields, glint) {
+  g.morphAttributes.position = [];
+  g.morphAttributes.normal = [];
+  g.morphTargetsRelative = true;
+  for (const field of fields) roll(g, field, glint);
+  return g;
+}
+function roll(g, field, glint) {
   const p = g.attributes.position;
   const n = g.attributes.normal;
   const [a, b, na, nb] = [0, 0, 0, 0].map(() => new Float32Array(p.count * 3));
@@ -158,14 +166,12 @@ function swell(g, field) {
     const [xa, xb] = h(x + e, z).map((v, k) => v - h(x - e, z)[k]);
     const [za, zb] = h(x, z + e).map((v, k) => v - h(x, z - e)[k]);
     // normal ≈ (−∂h/∂x, 1, −∂h/∂z)
-    [na[i * 3], na[i * 3 + 2], nb[i * 3], nb[i * 3 + 2]] = [xa, za, xb, zb].map((d) => (-GLINT * d) / (2 * e));
+    [na[i * 3], na[i * 3 + 2], nb[i * 3], nb[i * 3 + 2]] = [xa, za, xb, zb].map((d) => (-glint * d) / (2 * e));
     p.setY(i, p.getY(i) - (a[i * 3 + 1] + b[i * 3 + 1]) / 2);
     n.setXYZ(i, n.getX(i) - (na[i * 3] + nb[i * 3]) / 2, n.getY(i), n.getZ(i) - (na[i * 3 + 2] + nb[i * 3 + 2]) / 2);
   }
-  g.morphAttributes.position = [new THREE.BufferAttribute(a, 3), new THREE.BufferAttribute(b, 3)];
-  g.morphAttributes.normal = [new THREE.BufferAttribute(na, 3), new THREE.BufferAttribute(nb, 3)];
-  g.morphTargetsRelative = true;
-  return g;
+  g.morphAttributes.position.push(new THREE.BufferAttribute(a, 3), new THREE.BufferAttribute(b, 3));
+  g.morphAttributes.normal.push(new THREE.BufferAttribute(na, 3), new THREE.BufferAttribute(nb, 3));
 }
 
 /** Where a k.smoke puff is, and how big (0…1), at u (0…1) of its rise: shared with src/motion.js. */
@@ -366,6 +372,9 @@ export function createKit(style, seed = 1, variant = 0) {
      * shoreline that meets the tile edges at their midpoints, so shore tiles join each other and
      * plain water tiles. shape: 'edge' land toward -z; 'outer' water only in the +x+z corner (a
      * lake's convex corner); 'inner' land only in the -x-z corner (a concave one). See shoreAt.
+     * flow: a river's current. An 'open' tile's runs toward +z; an 'edge' tile's along its bank,
+     * toward +x with 'left' (the left bank, looking downstream) and toward -x with 'right'.
+     * shortcut: corners do not flow, so a river is straight; give them a flow if a theme needs bends.
      */
     shore(parent, shape, { land, bed, water, surface = -0.05, flow = false }) {
       const open = shape === 'open'; // a whole tile of water
@@ -399,9 +408,7 @@ export function createKit(style, seed = 1, variant = 0) {
       // turned by any quarter turn, so neighbouring water tiles meet wherever they lie and however
       // they are turned; inside, past a band `inner` fades in over (0 and flat at the edges), the
       // asset's own noise and its own shift in time, so each variant's waves differ and run out
-      // of step, and a sea of them does not read as a grid. Flowing
-      // water (open tiles only) runs toward +z, two ripples to the metre, their fronts bent: a
-      // river's tiles laid along z meet; turn the tile to turn the current.
+      // of step, and a sea of them does not read as a grid.
       const TAU = 2 * Math.PI;
       const cos = (v) => Math.cos(TAU * v);
       const fade = (v) => {
@@ -412,20 +419,38 @@ export function createKit(style, seed = 1, variant = 0) {
       const shift = 2.5 * this.noise(17, 3, 5); // this variant's own moment of the wave
       const clamp = (lo, v) => Math.min(1, Math.max(lo, v)); // never past SWELL: the body stays under the troughs
       const own = (x, z, k) => inner(x, z) * this.noise(x * 2, k, z * 2);
-      const field = open && flow
-        ? (x, z) => ({
-            phase: 2 * TAU * z + 1.3 * Math.sin(TAU * x + 0.7) + 0.9 * Math.sin(TAU * (x + z) + 2.1) + 0.6 * cos(2 * x - z) + 2.5 * own(x, z, 3),
-            size: clamp(0.2, 0.55 + 0.3 * Math.sin(TAU * (x - z) + 1) + 0.15 * cos(3 * x + z) + 0.4 * own(x, z, 7)),
-          })
-        : (x, z) => ({
+      // A river: long waves and shorter, quicker ones over them, all travelling downstream (s; c runs
+      // across). What bends and swells them repeats every three metres, so variants 0, 1, 2 laid in
+      // that order downstream never move in step; in another order they meet within a centimetre or
+      // two. It grows slower along s than the phase does, or the water would run backwards there.
+      const river = { open: (x, z) => [z, x], edge: (x, z) => (flow === 'right' ? [-x, z] : [x, -z]) }[shape];
+      const flowing = Boolean(flow && river);
+      const along = (wave) => (x, z) => {
+        const [s, c] = river(x, z);
+        return wave(s + variant, c);
+      };
+      const W = TAU / 3;
+      const fields = flowing
+        ? [
+            along((s, c) => ({
+              phase: TAU * s + 1.1 * Math.sin(TAU * c + W * s + 0.7) + 0.7 * Math.sin(2 * W * s + 2.1),
+              size: 0.6 * (0.6 + 0.4 * Math.sin(TAU * c - W * s + 1)),
+            })),
+            along((s, c) => ({
+              phase: TAU * (2 * s + c) + 1.2 * Math.sin(TAU * c - 2 * W * s) + 1.2 * Math.sin(W * s + 4),
+              size: 0.4 * (0.55 + 0.45 * Math.sin(TAU * c + 2 * W * s + 2)),
+            })),
+          ]
+        : [(x, z) => ({
             phase: 0.7 * (cos(x) + cos(z)) + 0.5 * (cos(x + z) + cos(x - z)) + 0.25 * (cos(x + 2 * z) + cos(2 * x - z)) + 2 * own(x, z, 3) + shift * inner(x, z),
             size: clamp(0.25, 0.7 + 0.15 * cos(x) * cos(z) + 0.15 * (cos(2 * x) + cos(2 * z)) / 2 + 0.45 * own(x, z, 7)),
-          });
+          })];
+      const cycles = flowing ? [2, 5] : 2; // waves that pass a point in the loop, per field: 0.5 and 0.63 m/s
       const sheet = (outline, y, edge) =>
-        swell(new TessellateModifier(edge, 8).modify(new THREE.ShapeGeometry(new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z))))).rotateX(-Math.PI / 2).translate(0, y, 0), field);
+        swell(new TessellateModifier(edge, 8).modify(new THREE.ShapeGeometry(new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z))))).rotateX(-Math.PI / 2).translate(0, y, 0), fields, flowing ? RIVER_GLINT : GLINT);
       const g = sheet(wet, surface, 0.15);
       DEPTH.set(g, (p) => Math.min(1, Math.max(0, deep(p.x, p.z))));
-      put(g, water, { parent }).userData.waves = 2; // two waves pass a point in the loop
+      put(g, water, { parent }).userData.waves = cycles;
       if (open) return;
       // foam: a thin band along the shoreline, on the water
       const band = {
@@ -433,7 +458,7 @@ export function createKit(style, seed = 1, variant = 0) {
         outer: [...arc(0.5, 0.5, -Math.PI / 2, -Math.PI), ...arc(0.5, 0.5, -Math.PI, -Math.PI / 2, 0.5 - FOAM)],
         inner: [...arc(-0.5, -0.5, 0, Math.PI / 2), ...arc(-0.5, -0.5, Math.PI / 2, 0, 0.5 + FOAM)],
       }[shape];
-      put(sheet(band, surface + 0.004, 0.08), 'foam', { parent }).userData.waves = 2;
+      put(sheet(band, surface + 0.004, 0.08), 'foam', { parent }).userData.waves = cycles;
     },
     /**
      * Boards side by side, the floor of a deck, jetty or bridge: each board runs along x (length w),

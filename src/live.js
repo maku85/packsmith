@@ -84,7 +84,8 @@ export function live({ renderer, scene, cam, draw, pieces }) {
       if (!m.isMesh) return;
       const mat = m.material;
       if (glows(mat.name) && !glow.some((g) => g.mat === mat)) glow.push({ mat, phase });
-      if (mat.name === 'water' && !water.some((w) => w.mat === mat)) water.push({ mat, phase: obj.position.x * 0.9 + obj.position.z * 0.6 });
+      // not a river (two trains of waves, four targets): one pulse would light it all at once
+      if (mat.name === 'water' && !(m.morphTargetInfluences?.length > 2) && !water.some((w) => w.mat === mat)) water.push({ mat, phase: obj.position.x * 0.9 + obj.position.z * 0.6 });
     });
   });
 

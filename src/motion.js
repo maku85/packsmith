@@ -57,19 +57,18 @@ export function motionClip(asset, obj) {
     tracks.push(turn(part, a.map((v) => [0, 1, 2].map((c) => (c === at ? v * angle : 0)))));
   });
   // morph loops (waves, flowing water, flames, grass; src/kit.js): two targets in turn, the same in
-  // every tile so they meet; userData.waves is how many cycles to the loop (true: one)
+  // every tile so they meet; userData.waves is how many cycles to the loop (true: one),
+  // or a list of them, one per pair of targets (a river's two trains of waves)
   let w = 0;
   obj.traverse((m) => {
     if (!m.userData.waves) return;
-    const cycles = m.userData.waves === true ? 1 : m.userData.waves;
+    const trains = [m.userData.waves].flat().map(Number);
     delete m.userData.waves;
     m.name = `${asset.name}-waves-${++w}`;
     m.morphTargetInfluences.fill(0.5); // at rest halfway: what a file shows where nothing plays it
-    const at = keys(cycles);
-    const a = wave(cycles, 0, at);
-    const b = wave(cycles, Math.PI / 2, at);
-    tracks.push(new THREE.NumberKeyframeTrack(`${m.name}.morphTargetInfluences[0]`, at, a.map((v) => (1 + v) / 2)));
-    tracks.push(new THREE.NumberKeyframeTrack(`${m.name}.morphTargetInfluences[1]`, at, b.map((v) => (1 + v) / 2)));
+    const at = keys(Math.max(...trains)); // the same for all: a glTF node has one set of weight keys
+    trains.flatMap((cycles) => [wave(cycles, 0, at), wave(cycles, Math.PI / 2, at)]).forEach((w, i) =>
+      tracks.push(new THREE.NumberKeyframeTrack(`${m.name}.morphTargetInfluences[${i}]`, at, w.map((v) => (1 + v) / 2))));
   });
   // smoke (k.smoke): each puff rises and drifts, swelling then shrinking to nothing, a phase apart
   let s = 0;

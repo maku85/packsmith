@@ -153,8 +153,14 @@ kit does not do (straw, fur, lettering). Tell the user where the pack falls shor
   and z, as `themes/pirates.js` does; not in turn, which lines them up): the waves inside each
   variant differ and run out of step (a band at the edges is the same in all, so they
   meet), and a sea of them stops reading as a grid. Not the turn for a river (`flow`). A river's
-  `tile-water` takes `flow: true`: its ripples run along +z (lay the river along z, or turn the
-  tile with `rot`) instead of rolling in place.
+  water runs one way instead of rolling in place, in two trains of waves of different speed. Its
+  banks are tiles of their own: `k.shore(g, 'edge', { …, flow: 'left' })` and `flow: 'right'`, named
+  looking downstream, `tile-river-left` and `tile-river-right` with `variants: 3` in
+  `themes/village.js`; turn both with `shoreAt`'s rotation. A bank on each side makes a two-cell
+  river. Lay the variants in turn downstream (`place('tile-river-left', …)` does): the pattern is
+  three metres long. For a wider one put `tile-water` with `flow: true` between them (it runs along +z, turn it
+  with `rot`). Plain `tile-shore` tiles roll like a lake: do not use them along a river. A river is
+  straight: corner tiles do not flow.
 - **Water**: the surface of `tile-water` is at y = −0.05 (`surface` in `k.shore` moves it; give every
   water tile of a theme the same one), and waves lift and lower it by up to 1.4 cm. Things that float set `base` on the
   asset: their lowest point is moved there and checked. Hulls (boats, buoys, a ship): `base: -0.15`,
@@ -253,7 +259,7 @@ one costs a draw call.
 
 An asset that moves gets one animation, `idle-loop`, 4 seconds long, looping (Godot imports it
 as `idle`, set to loop). Keep motion subtle: it plays in every copy in a level. Water from
-`k.shore` rolls by itself: two morph targets (Godot: blend shapes) in that same animation. Start
+`k.shore` rolls by itself: two morph targets, four for a river (Godot: blend shapes) in that same animation. Start
 every tile's animation at time 0 in a level, as the studio and `godot/level.gd` do: then the
 waves of neighbouring tiles meet; start everything else at a random time. `k.flame`, `k.smoke` and
 `k.tuft` (kit table) move by themselves the same way: a flicker, rising puffs, grass in the wind.
