@@ -133,8 +133,8 @@ export. Run `node --test test/export-smoke.test.js` to verify them locally.
   convex hull; ramps and decks on bridges and piers), and crates, barrels and the like as bodies a
   player can push. Godot 4 imports them on its own; engines without the glTF `OMI_physics`
   extensions ignore them.
-- **Light to draw**: the still parts of each colour are joined into one mesh. `--parts` keeps them
-  separate and named, to move them one by one.
+- **Light to draw**: the still parts of each colour are joined into one mesh, and so are the grass
+  tufts of a tile. `--parts` keeps them separate and named, to move them one by one.
 - **Level-ready**: shore tiles that turn a block of water cells into a curved pond or coast, and
   seeded variants (`cabin`, `cabin-2`, `cabin-3`) so a level does not repeat the same tree.
 - `pack.json` with each asset's footprint, base, collider and variants, and a showcase layout.

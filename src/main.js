@@ -655,11 +655,11 @@ window.pack = {
       const c = m.geometry.attributes.color;
       if (c) m.geometry.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(c.array, (v) => Math.round(Math.min(1, v) * 255)), 3, true));
     });
-    mergeParts(obj, clip, parts);
+    const motion = mergeParts(obj, clip, parts);
     addCollider(asset, obj);
     // pushed about and knocked over in a game: a rigid body, its mass from its colliders
     obj.physicsMotion = asset.dynamic ? { type: 'dynamic', mass: massOf(asset, obj) } : undefined;
-    const buf = await exporter.parseAsync(obj, { binary: true, trs: true, animations: clip ? [clip] : [] });
+    const buf = await exporter.parseAsync(obj, { binary: true, trs: true, animations: motion ? [motion] : [] });
     // Re-import and count triangles: the file must carry the whole asset, its light and its motion.
     const back = await loader.parseAsync(buf, '');
     let lights = 0;

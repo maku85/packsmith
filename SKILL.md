@@ -64,7 +64,7 @@ Do only the steps the request needs. If it matches more than one row, combine th
    and the export stops on the first file that does not match. `pack.json` lists each asset's
    footprint, base, collider and variants, and the showcase layout; `godot/` checks every file of
    the pack in Godot 4 and rebuilds the scene there. Still parts of one material are joined into
-   one mesh (about a third of the draw calls); `--parts` keeps every part a mesh of its own, named
+   one mesh (about a third of the draw calls), as are tufts and flames that move alike; `--parts` keeps every part a mesh of its own, named
    after its colour role (`wood`, `wood-2`), for a user who wants to move them one by one.
    To export individual GLBs, repeat `--asset <file-stem>` for each one, for example
    `--asset house-2 --asset barrel`. The selection goes into `out/selection/<theme>-<style>/`
