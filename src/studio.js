@@ -3,6 +3,7 @@
 // a new iframe behind the current one and fades it in when it is ready, so the scene never blanks;
 // the live scene keeps its camera across reloads (src/live.js). The state lives in the URL hash,
 // so a link brings back the same pack.
+import { surface } from './surface.js';
 import { zip } from './zip.js';
 
 const KNOBS = [
@@ -33,7 +34,16 @@ const HELP = {
   light: 'Every colour darker or lighter. Picking a single colour below keeps these and resets them.',
   flat: 'One flat shade per face, for a low-poly look.',
   toon: 'Cel shading: unlit flat colours in light and shadow bands, and an ink outline. Doubles the triangles.',
+  material: 'The role to tune. Its surface ships in the files; engines light it with their own lights. Toon ignores it.',
+  roughness: 'Glossy (left) to matte (right). Glossy roles reflect the sky.',
+  metalness: 'Plain (left) to metal (right): metal takes its colour from what it reflects.',
+  opacity: 'See-through (left) to solid (right). For thin parts: glass, water, ice.',
 };
+const MATERIAL = [
+  ['roughness', 'Roughness'],
+  ['metalness', 'Metalness'],
+  ['opacity', 'Opacity'],
+];
 const help = (key) => {
   const id = `help-${key}`;
   return [Object.assign(document.createElement('small'), { id, className: 'help', textContent: HELP[key] }), id];
@@ -51,6 +61,7 @@ const state = { theme: 'village', scene: 'meadow', view: 'scene' };
 let base; // the style file as loaded
 let edits; // { knob: value, flat, toon, palette: { role: colour } } on top of it
 let frame = null; // the iframe on show
+let role = null; // the role the material sliders tune
 
 function chips(el, values, selected, pick) {
   el.replaceChildren(...values.map((v) => {
@@ -148,6 +159,11 @@ const styleFile = () => {
   const { palette = {}, ...overrides } = pageEdits();
   const file = { ...base, ...overrides, palette: { ...base.palette, ...palette } };
   if (!file.toon) delete file.toon; // switched off: no key, as in a style written without it
+  // the sliders' values over the file's, role by role
+  const materials = { ...base.materials };
+  for (const [r, m] of Object.entries(overrides.materials ?? {})) materials[r] = { ...materials[r], ...m };
+  if (Object.keys(materials).length) file.materials = materials;
+  else delete file.materials;
   return file;
 };
 
@@ -168,6 +184,8 @@ function controls() {
     row.append(label, box);
     $('knobs').append(row, note);
   }
+
+  materials();
 
   const swatches = {};
   const repaint = () => {
@@ -202,6 +220,29 @@ function controls() {
     row.append(dot, Object.assign(document.createElement('span'), { textContent: role }));
     return row;
   }));
+}
+
+/** A role picker and its three sliders, starting from the file's values or the name's defaults. */
+function materials() {
+  const roles = Object.keys(base.palette).filter((r) => r !== 'background');
+  if (!roles.includes(role)) role = roles.find((r) => surface(r).roughness < 0.6) ?? roles[0];
+  const pick = Object.assign(document.createElement('select'), { className: 'pick' });
+  pick.append(...roles.map((r) => Object.assign(document.createElement('option'), { value: r, textContent: r, selected: r === role })));
+  pick.setAttribute('aria-label', 'Material role');
+  const [note, id] = help('material');
+  pick.setAttribute('aria-describedby', id);
+  const value = (k) => edits.materials?.[role]?.[k] ?? base.materials?.[role]?.[k] ?? (k === 'opacity' ? 1 : surface(role)[k]);
+  const sliders = () => MATERIAL.map(([k, label]) => slider(k, label, 0, 1, 0.05, value(k), (v) => {
+    edits.materials = { ...edits.materials, [role]: { ...edits.materials?.[role], [k]: v } };
+    render();
+  }));
+  const box = document.createElement('div');
+  box.replaceChildren(...sliders());
+  pick.onchange = () => {
+    role = pick.value;
+    box.replaceChildren(...sliders());
+  };
+  $('materials').replaceChildren(pick, note, box);
 }
 
 const edited = () => Object.keys(edits).length > 1 || Object.keys(edits.palette).length > 0;

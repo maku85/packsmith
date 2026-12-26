@@ -11,5 +11,11 @@
     "background": "#2a2333"
   },
   "round": 0.3, "facets": 14, "flat": false, "chunk": 1.0, "jitter": 0.1, "roofPitch": 0.8,
-  "ao": 0.55, "gradient": 0.2, "vary": 0.04
+  "ao": 0.55, "gradient": 0.2, "vary": 0.04,
+  "materials": {
+    "hull": { "roughness": 0.45 },
+    "metal": { "roughness": 0.3, "metalness": 0.85 },
+    "glass": { "roughness": 0.08 },
+    "panel": { "roughness": 0.2, "metalness": 0.3 }
+  }
 }

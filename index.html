@@ -63,6 +63,7 @@
       .swatch input { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); border: 0; padding: 0; cursor: pointer; }
       .swatch:hover { transform: scale(1.12); }
 
+      .pick { font: inherit; font-size: 13px; width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
       .btn { font: inherit; font-weight: 550; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; transition: all 0.15s; color: var(--ink); }
       .btn:hover { border-color: #0003; }
       .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -150,6 +151,8 @@
         <small class="help" style="margin: -4px 0 8px">Each colour is one role across the whole pack; background colours only the stage behind it.</small>
         <div id="tune"></div>
         <div class="palette" id="palette"></div>
+        <h2>Materials</h2>
+        <div id="materials"></div>
       </div>
       <footer>
         <p class="note" id="tris" aria-live="polite"></p>

@@ -110,18 +110,7 @@ func _ready() -> void:
 		print("scene: layout rebuilt; screenshot skipped in headless mode")
 		get_tree().quit(1 if bad else 0)
 		return
-	var sun := DirectionalLight3D.new()
-	sun.shadow_enabled = true
-	add_child(sun)
-	sun.look_at_from_position(Vector3(-9, 14.4, 7.2), Vector3.ZERO)
-	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color(meta.background)
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color(1, 1, 1)
-	env.environment.ambient_light_energy = 0.6
-	add_child(env)
+	Level.lights(self, meta.background)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.size = 10.8

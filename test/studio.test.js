@@ -130,3 +130,43 @@ test('the toon toggle rebuilds the pack unlit with an outline, and the style fil
     page.close();
   }
 });
+
+test('the material sliders start from the role name, rebuild the pack, and the style file keeps them', async () => {
+  const page = await openPage('', [1400, 900], '/index.html');
+  try {
+    const r = await page.evaluate(`(async () => {
+      const last = () => [...document.querySelectorAll('#stage iframe')].at(-1);
+      while (last()?.contentDocument?.body?.dataset.ready !== '1') await new Promise((ok) => setTimeout(ok, 100));
+      const pick = document.querySelector('#materials select');
+      pick.value = 'metal';
+      pick.dispatchEvent(new Event('change'));
+      const slider = (k) => document.querySelector('#materials [data-key=' + k + '] input');
+      const start = { roughness: Number(slider('roughness').value), metalness: Number(slider('metalness').value), opacity: Number(slider('opacity').value) };
+      const before = last();
+      for (const [k, v] of [['roughness', 0.1], ['metalness', 0.9]]) {
+        slider(k).value = v;
+        slider(k).dispatchEvent(new Event('input'));
+      }
+      while (last() === before || last().contentDocument?.body?.dataset.ready !== '1') await new Promise((ok) => setTimeout(ok, 100));
+      const { GLTFLoader } = await last().contentWindow.eval("import('three/addons/loaders/GLTFLoader.js')");
+      const { b64 } = await last().contentWindow.pack.glb('lamp-post');
+      const g = await new GLTFLoader().parseAsync(last().contentWindow.Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer, '');
+      let metal;
+      g.scene.traverse((m) => m.isMesh && m.material.name === 'metal' && (metal = { roughness: m.material.roughness, metalness: m.material.metalness }));
+      let saved;
+      const createUrl = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = (blob) => ((saved = blob), 'blob:materials-test');
+      const click = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = () => {};
+      document.getElementById('save-style').click();
+      HTMLAnchorElement.prototype.click = click;
+      URL.createObjectURL = createUrl;
+      return { start, metal, style: JSON.parse(await saved.text()) };
+    })()`);
+    assert.deepEqual(r.start, { roughness: 0.35, metalness: 0.4, opacity: 1 }, 'metal starts as a metal');
+    assert.deepEqual(r.metal, { roughness: 0.1, metalness: 0.9 }, 'the rebuilt pack carries the sliders');
+    assert.deepEqual(r.style.materials, { metal: { roughness: 0.1, metalness: 0.9 } }, 'the style file keeps them');
+  } finally {
+    page.close();
+  }
+});

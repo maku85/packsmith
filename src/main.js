@@ -43,8 +43,16 @@ function applyEdits(o, keys = Object.keys(RANGE)) {
   // the studio's toggle: false, or the style's own toon settings (checked below like a file's)
   if (keys.includes('toon') && (o.toon === false || (o.toon && typeof o.toon === 'object'))) style.toon = o.toon;
   for (const [role, c] of Object.entries(o.palette ?? {})) if (role in style.palette && /^#[0-9a-f]{6}$/i.test(c)) style.palette[role] = c;
+  // the studio's material sliders, over the file's: roles the style has, numbers kept in 0 … 1
+  if (keys.includes('materials') && o.materials && typeof o.materials === 'object')
+    for (const [role, m] of Object.entries(o.materials)) {
+      if (!(role in style.palette) || !m || typeof m !== 'object') continue;
+      for (const k of ['roughness', 'metalness', 'opacity']) if (Number.isFinite(m[k])) {
+        style.materials = { ...style.materials, [role]: { ...style.materials?.[role], [k]: Math.min(1, Math.max(0, m[k])) } };
+      }
+    }
 }
-if (params.has('style')) applyEdits(JSON.parse(params.get('style')), [...Object.keys(RANGE), 'flat', 'toon']);
+if (params.has('style')) applyEdits(JSON.parse(params.get('style')), [...Object.keys(RANGE), 'flat', 'toon', 'materials']);
 // toon: unlit colours in light and shadow bands, and an ink outline `line` metres wide (src/shade.js)
 if (style.toon) {
   const { ink = '#262a36', line = 0.015, shadow = 0.6 } = style.toon;
@@ -52,6 +60,15 @@ if (style.toon) {
     throw new Error(`style "${name}": toon wants { "ink": "#rrggbb", "line": 0 … 0.05 (m), "shadow": 0 … 1 }`);
   style.toon = { ink, line, shadow };
 } else delete style.toon;
+// materials (optional): per palette role, how rough, how metallic and how opaque it is (0 … 1),
+// over the kit's defaults (src/kit.js); exported as the glTF material's roughness, metalness and alpha
+if (style.materials !== undefined) {
+  const ok = (v) => v === undefined || (Number.isFinite(v) && v >= 0 && v <= 1);
+  const valid = style.materials && typeof style.materials === 'object' && !Array.isArray(style.materials) &&
+    Object.entries(style.materials).every(([role, m]) => role in style.palette && m && typeof m === 'object' &&
+      Object.keys(m).every((k) => ['roughness', 'metalness', 'opacity'].includes(k)) && ok(m.roughness) && ok(m.metalness) && ok(m.opacity));
+  if (!valid) throw new Error(`style "${name}": materials wants { "<palette role>": { "roughness": 0 … 1, "metalness": 0 … 1, "opacity": 0 … 1 } }, each optional`);
+}
 const view = params.get('view') ?? 'sheet';
 const themeName = params.get('theme') ?? 'village';
 if (!/^[a-z0-9-]+$/.test(themeName)) throw new Error(`bad theme name: ${themeName}`);

@@ -62,6 +62,11 @@ static func lights(parent: Node3D, background: String) -> void:
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(1, 1, 1)
 	env.environment.ambient_light_energy = 0.6
+	# a sky only for reflections, the background stays flat: without it metal and glossy roles
+	# (a style's materials) mirror the background colour and read dark
+	env.environment.sky = Sky.new()
+	env.environment.sky.sky_material = ProceduralSkyMaterial.new()
+	env.environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	parent.add_child(env)
 
 ## Orthographic camera from the previews' angle, framing `size` metres.
