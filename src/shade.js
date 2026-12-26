@@ -7,7 +7,7 @@
 //   warmth    the hue those shadows lean to: cool (blue) below 0, warm (red) above.
 import * as THREE from 'three';
 import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
-import { DEPTH, random } from './kit.js';
+import { DEPTH, glows, random } from './kit.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -20,6 +20,11 @@ const DIRS = Array.from({ length: 16 }, (_, i) => {
   return new THREE.Vector3(r * Math.cos(a), Math.sqrt(1 - r * r), r * Math.sin(a));
 });
 const UP = new THREE.Vector3(0, 1, 0);
+const SUN = new THREE.Vector3(-1, 1.6, 0.8).normalize(); // toon: the preview's sun (stage() in src/main.js)
+// toon: a part's outline is at most this share of its thinnest side, so a rope, a shingle or a plank
+// keeps a fine line instead of a thick black sleeve (and overlapping thin boards do not stack into a band)
+const THIN = 0.3;
+const MIN_LINE = 0.001; // metres: thinner than this the hull would not show, so the part gets none
 // Open water against the shallows, per channel: darker and cooler. Vertex colours only darken
 // (glTF wants 0…1), so the palette's water is the shallow colour and this the deep one.
 const DEEP = [0.45, 0.66, 0.8];
@@ -61,6 +66,9 @@ export function shade(obj, style, seed, ground) {
   const d = new THREE.Vector3();
   const q = new THREE.Quaternion();
   for (const m of meshes) {
+    const depthAt = DEPTH.get(m.geometry);
+    // toon: a colour per face, so the bands stay sharp instead of blending across each triangle
+    if (style.toon && m.geometry.index) m.geometry = m.geometry.toNonIndexed();
     const { position, normal } = m.geometry.attributes;
     const nm = new THREE.Matrix3().getNormalMatrix(m.matrixWorld);
     const rands = [rand(), rand(), rand(), rand()]; // this part's shade under any vary
@@ -68,7 +76,15 @@ export function shade(obj, style, seed, ground) {
     const low = new Float32Array(position.count); // 0 at the top of the asset … 1 at its base
     // water: 0 at a shore … 1 open water (plain water tiles are all open water)
     const deep = m.material.name === 'water' ? new Float32Array(position.count).fill(1) : null;
-    const depthAt = DEPTH.get(m.geometry);
+    // toon: how much each face turns to the sun, −1 … 1
+    const facing = style.toon ? new Float32Array(position.count) : null;
+    if (facing) {
+      const [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3());
+      for (let f = 0; f < position.count; f += 3) {
+        [a, b, c].forEach((v, j) => v.fromBufferAttribute(position, f + j).applyMatrix4(m.matrixWorld));
+        facing.fill(b.sub(a).cross(c.sub(a)).normalize().dot(SUN), f, f + 3);
+      }
+    }
     if (deep && depthAt) for (let i = 0; i < position.count; i++) deep[i] = depthAt(p.fromBufferAttribute(position, i));
     for (let i = 0; i < position.count; i++) {
       p.fromBufferAttribute(position, i).applyMatrix4(m.matrixWorld);
@@ -87,27 +103,93 @@ export function shade(obj, style, seed, ground) {
       blocked[i] = hits / DIRS.length;
       low[i] = 1 - (p.y - box.min.y) / height;
     }
-    FOUND.set(m.geometry, { rands, blocked, low, deep });
+    FOUND.set(m.geometry, { rands, blocked, low, deep, facing });
   }
   recolour(obj, style);
 }
 
 /** Colour every shaded part of obj for the style's ao, gradient, vary and warmth: no rays, a moment. */
-export function recolour(obj, { ao, gradient, vary, warmth = 0 }) {
+export function recolour(obj, { ao, gradient, vary, warmth = 0, toon }) {
   obj.traverse((m) => {
     const found = m.isMesh && FOUND.get(m.geometry);
     if (!found) return;
-    const { rands, blocked, low, deep } = found;
+    const { rands, blocked, low, deep, facing } = found;
+    const smooth = (i) => (1 - gradient * low[i]) * (1 - ao * blocked[i]);
+    // toon: the face in light or in shadow, times three steps of its mean ao and gradient
+    const banded = (i) => {
+      if (glows(m.material.name)) return 1;
+      const f = i - (i % 3);
+      const s = (smooth(f) + smooth(f + 1) + smooth(f + 2)) / 3;
+      return (facing[f] > 0.2 ? 1 : toon.shadow) * (s > 0.72 ? 1 : s > 0.45 ? 0.82 : 0.66);
+    };
+    const at = toon && facing ? banded : smooth;
     // only ever darker: glTF wants colours in 0…1
     const light = 1 - vary * rands[0];
     const tint = [1, 2, 3].map((r) => light * (1 - vary * 0.3 * rands[r]));
     let attr = m.geometry.attributes.color;
     if (!attr || attr.count !== blocked.length) m.geometry.setAttribute('color', (attr = new THREE.BufferAttribute(new Float32Array(blocked.length * 3), 3)));
     for (let i = 0; i < blocked.length; i++) {
-      const shadeAt = (1 - gradient * low[i]) * (1 - ao * blocked[i]);
+      const shadeAt = at(i);
       for (let c = 0; c < 3; c++) attr.array[i * 3 + c] = tint[c] * shadeAt ** (1 + warmth * WARM[c]) * (deep ? 1 + (DEEP[c] - 1) * deep[i] : 1);
     }
     attr.needsUpdate = true;
     m.material.vertexColors = true;
   });
+}
+
+/**
+ * Toon ink outline as geometry, so every engine draws it: an inverted hull, a copy of each part
+ * pushed out by `line` metres (at most THIN of the part's thinnest side) along normals welded across
+ * its seams, its faces turned inside out so only the rim beyond the part shows. A child of its part: it moves, bobs and is skinned with it.
+ * Morphing parts (water, flames, grass) get none: a still hull would not follow them.
+ * clip: the asset's animation, whose scale tracks (smoke puffs) the hull follows.
+ * → the triangles added.
+ */
+export function outline(obj, { ink, line }, clip = null) {
+  const mat = new THREE.MeshBasicMaterial({ name: 'outline', color: ink });
+  obj.updateMatrixWorld(true);
+  const toObj = obj.matrixWorld.clone().invert();
+  const meshes = [];
+  obj.traverse((m) => m.isMesh && !m.geometry.morphAttributes.position && meshes.push(m));
+  // parts the animation swells and shrinks: built at one moment's scale (a puff at ~0), so the line
+  // is set at their full size and swells with them, not divided by that moment's scale
+  const swelling = new Set(clip?.tracks.filter((t) => t.name.endsWith('.scale')).map((t) => t.name.slice(0, -'.scale'.length)));
+  const scale = new THREE.Vector3();
+  const [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3());
+  let tris = 0;
+  for (const m of meshes) {
+    // shortcut: pushed in the part's own frame, divided by its scale; a part scaled unevenly and turned gets a slightly uneven line
+    toObj.clone().multiply(swelling.has(m.name) ? m.parent.matrixWorld : m.matrixWorld).decompose(a, new THREE.Quaternion(), scale);
+    // shortcut: thinnest side of the part's own box, so a thin part built at a slant (a fused, diagonal rod) keeps the full line
+    m.geometry.computeBoundingBox();
+    const sides = m.geometry.boundingBox.getSize(b).multiply(scale);
+    const width = Math.min(line, THIN * Math.min(sides.x, sides.y, sides.z));
+    if (width < MIN_LINE) continue; // a flat sheet (a flag, a sail): its hull would only cover it
+    const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+    for (const k of ['color', 'uv', 'normal']) g.deleteAttribute(k);
+    const pos = g.attributes.position;
+    const key = (i) => `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`;
+    const welded = new Map();
+    for (let f = 0; f < pos.count; f += 3) {
+      [a, b, c].forEach((v, j) => v.fromBufferAttribute(pos, f + j));
+      const n = b.sub(a).cross(c.sub(a)); // area-weighted
+      for (let j = 0; j < 3; j++) (welded.get(key(f + j)) ?? welded.set(key(f + j), new THREE.Vector3()).get(key(f + j))).add(n);
+    }
+    const shifts = Array.from({ length: pos.count }, (_, i) => welded.get(key(i)).clone().normalize().multiplyScalar(width).divide(scale));
+    for (let i = 0; i < pos.count; i++) pos.setXYZ(i, pos.getX(i) + shifts[i].x, pos.getY(i) + shifts[i].y, pos.getZ(i) + shifts[i].z);
+    // inside out: swap each face's 2nd and 3rd corners (a mirrored part's node flips both alike)
+    for (const attr of Object.values(g.attributes))
+      for (let f = 0; f < attr.count; f += 3)
+        for (let k = 0; k < attr.itemSize; k++) {
+          const t = attr.getComponent(f + 1, k);
+          attr.setComponent(f + 1, k, attr.getComponent(f + 2, k));
+          attr.setComponent(f + 2, k, t);
+        }
+    g.computeVertexNormals();
+    const hull = new THREE.Mesh(g, mat);
+    if (m.userData.skin) hull.userData.skin = m.userData.skin; // k.figure's own weights: see src/rig.js
+    m.add(hull);
+    tris += pos.count / 3;
+  }
+  return tris;
 }

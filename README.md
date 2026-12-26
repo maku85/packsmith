@@ -118,11 +118,16 @@ export. Run `node --test test/export-smoke.test.js` to verify them locally.
 - **Alive in the file**: plants sway, boats bob, flags swing, waves roll, rivers flow, fires burn and
   chimneys smoke in one looping animation, and lamps, torches and fires carry a point light, all
   exported in the `.glb`.
+- **Toon, if you want it**: a `toon` key in the style makes the pack cel-shaded, with flat light
+  and shadow bands and an ink outline, both in the `.glb` (unlit materials and outline geometry), not
+  a shader your engine has to supply.
+- **Textures, if you want them**: a `texture` key adds procedural wood, shingle, stone, ground and
+  metal textures with normal maps, as small JPEGs inside each `.glb`.
 - **Shaded in the file**: contact shadows, light from above and colour variation are baked into
   vertex colours, so the assets look the same in your engine as in the preview.
 - **Engine-ready**: metres on a 1 m grid, origin at the base centre, front facing +z, footprints
-  checked, floating things set into the water, triangle budgets. No textures: colours are in the
-  vertices and materials. Checked by importing in Godot ([godot/](godot/)); other engines read the
+  checked, floating things set into the water, triangle budgets. No textures unless the style asks for them:
+  colours are in the vertices and materials. Checked by importing in Godot ([godot/](godot/)); other engines read the
   same standard glTF but are untested.
 - **Physics**: a collider on each asset that should stop a player (box, cylinder, capsule, sphere or
   convex hull; ramps and decks on bridges and piers), and crates, barrels and the like as bodies a

@@ -6,6 +6,8 @@ import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import Module from 'manifold-3d';
 import { createNoise3D } from 'simplex-noise';
+import { surface } from './surface.js';
+import { textured } from './texture.js';
 
 /** Seeded random in [0, 1) (mulberry32). */
 export function random(seed) {
@@ -109,6 +111,25 @@ const smin = (a, b, k) => {
 export const DEPTH = new WeakMap();
 // Colours a style may leave out: the kit has a sensible one.
 const FALLBACK = { foam: '#f2f7f6', smoke: '#d9d5cd' };
+// what glossy and metallic roles reflect in the preview: the style's background as a sky, lighter
+// at the horizon, over a darker ground, so a night style reflects night; one texture per colour
+const skies = new Map();
+const sky = (background) => {
+  if (!skies.has(background)) {
+    const bg = new THREE.Color(background);
+    // first row at the bottom (v = 0, straight down) up to the zenith
+    const rows = [-0.6, -0.55, -0.45, -0.3, 0.8, 0.65, 0.5, 0.35].map((t) =>
+      t > 0 ? bg.clone().lerp(new THREE.Color(1, 1, 1), t) : bg.clone().multiplyScalar(1 + t));
+    const data = new Uint8Array(rows.flatMap((c) => [c, c]).flatMap((c) => [...c.toArray().map((v) => Math.round(v * 255)), 255]));
+    const t = new THREE.DataTexture(data, 2, rows.length);
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.magFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
+    skies.set(background, t);
+  }
+  return skies.get(background);
+};
 const FOAM = 0.06; // metres of foam along a shore
 const SWELL = 0.014; // metres the water rises and falls at most
 // The light turns with the waves this many times more than their true slope: from above, height
@@ -184,17 +205,28 @@ export function createKit(style, seed = 1, variant = 0) {
   // Lumps draw from their own stream: adding them must not change the shapes a theme draws from rand().
   let lumps = 0;
   const mats = new Map();
+  // the style's materials (src/main.js checks them) over the name's defaults; only glossy or
+  // metallic roles get the sky to reflect, so matte ones look as before (the file keeps no envMap)
+  const shine = (role) => {
+    const { roughness = surface(role).roughness, metalness = surface(role).metalness } = style.materials?.[role] ?? {};
+    const shiny = (roughness < 0.6 || metalness > 0) && style.palette.background;
+    return { roughness, metalness, ...(shiny && { envMap: sky(style.palette.background) }) };
+  };
   const mat = (role) => {
     if (!(role in style.palette) && !(role in FALLBACK)) throw new Error(`style ${style.name} has no colour for "${role}"`);
     if (!mats.has(role)) {
       const glow = glows(role);
-      mats.set(role, new THREE.MeshStandardMaterial({
+      // toon: unlit (glTF KHR_materials_unlit), the light is the bands baked by src/shade.js
+      if (style.toon) mats.set(role, new THREE.MeshBasicMaterial({ name: role, color: style.palette[role] ?? FALLBACK[role], ...textured(role, style.texture, true) }));
+      else mats.set(role, new THREE.MeshStandardMaterial({
         name: role,
         color: style.palette[role] ?? FALLBACK[role],
         emissive: glow ? style.palette[role] : 0x000000,
         emissiveIntensity: glow ? 1.2 : 0,
-        roughness: role === 'water' || role === 'metal' ? 0.35 : 0.85,
-        metalness: role === 'metal' ? 0.4 : 0,
+        ...shine(role),
+        ...textured(role, style.texture, false),
+        // below 1 the file says alphaMode BLEND: glass, water, ice
+        ...(style.materials?.[role]?.opacity < 1 && { transparent: true, opacity: style.materials[role].opacity }),
         flatShading: style.flat,
       }));
     }
@@ -305,10 +337,10 @@ export function createKit(style, seed = 1, variant = 0) {
     lathe(profile, role, o = {}) {
       // listed top down it would come out inside out: ∫ r² dy, the spun volume, tells
       const up = profile.slice(1).reduce((s, [r, y], i) => s + (r * r + r * profile[i][0] + profile[i][0] ** 2) * (y - profile[i][1]), 0) >= 0;
-      if (!o.turn || Math.abs(o.turn) >= 360) return put(new THREE.LatheGeometry((up ? profile : [...profile].reverse()).map(([r, y]) => new THREE.Vector2(r, y)), style.facets), role, o);
+      if (!o.turn || Math.abs(o.turn) >= 360) return put(new THREE.LatheGeometry((up ? profile : [...profile].reverse()).map(([r, y]) => new THREE.Vector2(r, y)), o.sides ?? style.facets), role, o);
       const area = profile.reduce((s, [x, y], i) => s + x * profile[(i + 1) % profile.length][1] - profile[(i + 1) % profile.length][0] * y, 0);
       const cs = new CrossSection([area > 0 ? profile : [...profile].reverse()]);
-      const spun = Manifold.revolve(cs, style.facets, o.turn); // around y, which comes out as z
+      const spun = Manifold.revolve(cs, o.sides ?? style.facets, o.turn); // around y, which comes out as z
       cs.delete();
       const solid = spun.rotate([-90, 0, 0]);
       spun.delete();

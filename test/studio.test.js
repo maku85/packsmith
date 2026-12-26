@@ -90,3 +90,110 @@ test('colour and shading edits are instant, shape edits rebuild', async () => {
     page.close();
   }
 });
+
+test('the toon toggle rebuilds the pack unlit with an outline, and the style file keeps it', async () => {
+  const page = await openPage('', [1400, 900], '/index.html');
+  try {
+    const r = await page.evaluate(`(async () => {
+      const last = () => [...document.querySelectorAll('#stage iframe')].at(-1);
+      const before = last();
+      const box = document.querySelector('#knobs [data-key=toon] input');
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+      while (last() === before || last().contentDocument?.body?.dataset.ready !== '1') await new Promise((ok) => setTimeout(ok, 100));
+      const { GLTFLoader } = await last().contentWindow.eval("import('three/addons/loaders/GLTFLoader.js')");
+      const materials = async (name) => {
+        const { b64 } = await last().contentWindow.pack.glb(name);
+        const g = await new GLTFLoader().parseAsync(last().contentWindow.Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer, '');
+        const mats = new Set();
+        g.scene.traverse((m) => m.isMesh && mats.add(m.material));
+        return [...mats];
+      };
+      const mats = await materials('house');
+      const tile = await materials('tile-grass');
+      let saved;
+      const createUrl = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = (blob) => ((saved = blob), 'blob:toon-test');
+      const click = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = () => {};
+      document.getElementById('save-style').click();
+      HTMLAnchorElement.prototype.click = click;
+      URL.createObjectURL = createUrl;
+      return { unlit: mats.every((m) => m.isMeshBasicMaterial), outline: mats.some((m) => m.name === 'outline'), tileOutline: tile.some((m) => m.name === 'outline'), style: JSON.parse(await saved.text()), hash: location.hash };
+    })()`);
+    assert.ok(r.unlit, 'toon materials are unlit');
+    assert.ok(r.outline, 'the house has an outline');
+    assert.ok(!r.tileOutline, 'no outline on a tile: it would draw the grid');
+    assert.deepEqual(r.style.toon, {}, 'the style file switches toon on, with its defaults');
+    assert.match(decodeURIComponent(r.hash), /"toon":\{\}/, 'the link keeps the toggle');
+  } finally {
+    page.close();
+  }
+});
+
+test('the material sliders start from the role name, rebuild the pack, and the style file keeps them', async () => {
+  const page = await openPage('', [1400, 900], '/index.html');
+  try {
+    const r = await page.evaluate(`(async () => {
+      const last = () => [...document.querySelectorAll('#stage iframe')].at(-1);
+      while (last()?.contentDocument?.body?.dataset.ready !== '1') await new Promise((ok) => setTimeout(ok, 100));
+      const pick = document.querySelector('#materials select');
+      pick.value = 'metal';
+      pick.dispatchEvent(new Event('change'));
+      const slider = (k) => document.querySelector('#materials [data-key=' + k + '] input');
+      const start = { roughness: Number(slider('roughness').value), metalness: Number(slider('metalness').value), opacity: Number(slider('opacity').value) };
+      const before = last();
+      for (const [k, v] of [['roughness', 0.1], ['metalness', 0.9]]) {
+        slider(k).value = v;
+        slider(k).dispatchEvent(new Event('input'));
+      }
+      while (last() === before || last().contentDocument?.body?.dataset.ready !== '1') await new Promise((ok) => setTimeout(ok, 100));
+      const { GLTFLoader } = await last().contentWindow.eval("import('three/addons/loaders/GLTFLoader.js')");
+      const { b64 } = await last().contentWindow.pack.glb('lamp-post');
+      const g = await new GLTFLoader().parseAsync(last().contentWindow.Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer, '');
+      let metal;
+      g.scene.traverse((m) => m.isMesh && m.material.name === 'metal' && (metal = { roughness: m.material.roughness, metalness: m.material.metalness }));
+      let saved;
+      const createUrl = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = (blob) => ((saved = blob), 'blob:materials-test');
+      const click = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = () => {};
+      document.getElementById('save-style').click();
+      HTMLAnchorElement.prototype.click = click;
+      URL.createObjectURL = createUrl;
+      return { start, metal, style: JSON.parse(await saved.text()) };
+    })()`);
+    assert.deepEqual(r.start, { roughness: 0.35, metalness: 0.4, opacity: 1 }, 'metal starts as a metal');
+    assert.deepEqual(r.metal, { roughness: 0.1, metalness: 0.9 }, 'the rebuilt pack carries the sliders');
+    assert.deepEqual(r.style.materials, { metal: { roughness: 0.1, metalness: 0.9 } }, 'the style file keeps them');
+  } finally {
+    page.close();
+  }
+});
+
+test('the textures toggle puts JPEG maps and UVs in the files, on named roles only', async () => {
+  const page = await openPage('', [1400, 900], '/index.html');
+  try {
+    const r = await page.evaluate(`(async () => {
+      const last = () => [...document.querySelectorAll('#stage iframe')].at(-1);
+      const before = last();
+      const box = document.querySelector('#knobs [data-key=texture] input');
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+      while (last() === before || last().contentDocument?.body?.dataset.ready !== '1') await new Promise((ok) => setTimeout(ok, 100));
+      // the file's own JSON chunk: what an engine reads
+      const { b64 } = await last().contentWindow.pack.glb('house');
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + new DataView(bytes.buffer).getUint32(12, true))));
+      const byName = Object.fromEntries(json.materials.map((m, i) => [m.name, { m, i }]));
+      const uvOf = (name) => json.meshes.flatMap((x) => x.primitives).filter((p) => p.material === byName[name].i).every((p) => p.attributes.TEXCOORD_0 !== undefined);
+      return { images: json.images?.map((i) => i.mimeType), roof: Boolean(byName.roof?.m.pbrMetallicRoughness.baseColorTexture && byName.roof.m.normalTexture), roofUv: uvOf('roof'), glass: byName.glow ? Boolean(byName.glow.m.pbrMetallicRoughness.baseColorTexture) : false, hash: location.hash };
+    })()`);
+    assert.ok(r.images?.length && r.images.every((m) => m === 'image/jpeg'), `JPEG maps in the file: ${r.images}`);
+    assert.ok(r.roof && r.roofUv, 'the roof has a colour and a normal map, and UVs');
+    assert.equal(r.glass, false, 'glowing windows stay plain');
+    assert.match(decodeURIComponent(r.hash), /"texture":true/, 'the link keeps the toggle');
+  } finally {
+    page.close();
+  }
+});

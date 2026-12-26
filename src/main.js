@@ -18,7 +18,8 @@ import { createKit, glows } from './kit.js';
 import { lint, lintFootprint, lintLayout, lintPalette } from './lint.js';
 import { Trim, mergeParts } from './merge.js';
 import { motionClip } from './motion.js';
-import { recolour, shade } from './shade.js';
+import { outline, recolour, shade } from './shade.js';
+import { KINDS, unwrap } from './texture.js';
 
 // What a collider can be. Up here: the scene view below builds colliders while this module loads.
 const SHAPES = ['box', 'cylinder', 'capsule', 'sphere', 'hull'];
@@ -40,9 +41,45 @@ function applyEdits(o, keys = Object.keys(RANGE)) {
   for (const k of keys) if (k in RANGE && Number.isFinite(o[k])) style[k] = Math.min(RANGE[k][1], Math.max(RANGE[k][0], o[k]));
   style.facets = Math.round(style.facets);
   if (keys.includes('flat') && typeof o.flat === 'boolean') style.flat = o.flat;
+  // the studio's toggle: false, or the style's own toon settings (checked below like a file's)
+  if (keys.includes('toon') && (o.toon === false || (o.toon && typeof o.toon === 'object'))) style.toon = o.toon;
+  // the studio's textures toggle: false, true, or the style's own { role: kind } (checked below)
+  if (keys.includes('texture') && (typeof o.texture === 'boolean' || (o.texture && typeof o.texture === 'object'))) style.texture = o.texture;
   for (const [role, c] of Object.entries(o.palette ?? {})) if (role in style.palette && /^#[0-9a-f]{6}$/i.test(c)) style.palette[role] = c;
+  // the studio's material sliders, over the file's: roles the style has, numbers kept in 0 … 1
+  if (keys.includes('materials') && o.materials && typeof o.materials === 'object')
+    for (const [role, m] of Object.entries(o.materials)) {
+      if (!(role in style.palette) || !m || typeof m !== 'object') continue;
+      for (const k of ['roughness', 'metalness', 'opacity']) if (Number.isFinite(m[k])) {
+        style.materials = { ...style.materials, [role]: { ...style.materials?.[role], [k]: Math.min(1, Math.max(0, m[k])) } };
+      }
+    }
 }
-if (params.has('style')) applyEdits(JSON.parse(params.get('style')), [...Object.keys(RANGE), 'flat']);
+if (params.has('style')) applyEdits(JSON.parse(params.get('style')), [...Object.keys(RANGE), 'flat', 'toon', 'texture', 'materials']);
+// toon: unlit colours in light and shadow bands, and an ink outline `line` metres wide (src/shade.js)
+if (style.toon) {
+  const { ink = '#262a36', line = 0.015, shadow = 0.6 } = style.toon;
+  if (!/^#[0-9a-f]{6}$/i.test(ink) || !(line >= 0 && line <= 0.05) || !(shadow >= 0 && shadow <= 1))
+    throw new Error(`style "${name}": toon wants { "ink": "#rrggbb", "line": 0 … 0.05 (m), "shadow": 0 … 1 }`);
+  style.toon = { ink, line, shadow };
+} else delete style.toon;
+// texture: procedural maps on the roles whose names say what they are, { role: kind | false } over that (src/texture.js)
+if (style.texture) {
+  const t = style.texture === true ? {} : style.texture;
+  for (const [role, kind] of Object.entries(typeof t === 'object' ? t : { [typeof t]: t }))
+    if (typeof t !== 'object' || (kind !== false && !KINDS.includes(kind)))
+      throw new Error(`style "${name}": texture wants true or { "<role>": ${KINDS.map((k) => `"${k}"`).join(' | ')} | false }, not "${role}": ${JSON.stringify(kind)}`);
+  style.texture = t;
+} else delete style.texture;
+// materials (optional): per palette role, how rough, how metallic and how opaque it is (0 … 1),
+// over the kit's defaults (src/kit.js); exported as the glTF material's roughness, metalness and alpha
+if (style.materials !== undefined) {
+  const ok = (v) => v === undefined || (Number.isFinite(v) && v >= 0 && v <= 1);
+  const valid = style.materials && typeof style.materials === 'object' && !Array.isArray(style.materials) &&
+    Object.entries(style.materials).every(([role, m]) => role in style.palette && m && typeof m === 'object' &&
+      Object.keys(m).every((k) => ['roughness', 'metalness', 'opacity'].includes(k)) && ok(m.roughness) && ok(m.metalness) && ok(m.opacity));
+  if (!valid) throw new Error(`style "${name}": materials wants { "<palette role>": { "roughness": 0 … 1, "metalness": 0 … 1, "opacity": 0 … 1 } }, each optional`);
+}
 const view = params.get('view') ?? 'sheet';
 const themeName = params.get('theme') ?? 'village';
 if (!/^[a-z0-9-]+$/.test(themeName)) throw new Error(`bad theme name: ${themeName}`);
@@ -102,9 +139,12 @@ const make = (asset, variant = 0) => {
     if (!error) try {
       if (info.broken) error = named(new Error(info.broken), asset, variant);
       warnings = lint(asset, obj);
+      if (style.texture) unwrap(obj, style.texture);
       shade(obj, style, seed, asset.kind === 'tile' ? null : (asset.base ?? 0));
       addLight(asset, obj);
       clip = motionClip(asset, obj);
+      // after the checks: a tile's outline would draw the grid, and the hull is not the asset's shape
+      if (style.toon?.line && asset.kind !== 'tile') info.tris += outline(obj, style.toon, clip);
     } catch (err) {
       error ??= named(err, asset, variant);
     }
@@ -606,11 +646,11 @@ window.pack = {
     obj.traverse((m) => {
       if (!m.isMesh) return;
       // glTF has no flat-shading flag: bake the facets into the normals, one per face.
-      if (style.flat) (m.geometry = m.geometry.toNonIndexed()).computeVertexNormals();
+      if (style.flat) (m.geometry = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).computeVertexNormals();
       else m.geometry = m.geometry.clone();
-      // no textures: left over from three's shapes. Morphing meshes (water, flames, grass) keep
+      // UVs only where a texture reads them (style.texture), else left over from three's shapes. Morphing meshes (water, flames, grass) keep
       // theirs: without, Godot logs an error for each when it imports them
-      if (!m.geometry.morphAttributes.position) m.geometry.deleteAttribute('uv');
+      if (!m.geometry.morphAttributes.position && !m.material.map) m.geometry.deleteAttribute('uv');
       // shades of the material's colour, 0…1: a byte each is plenty, floats were a fifth of the file
       const c = m.geometry.attributes.color;
       if (c) m.geometry.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(c.array, (v) => Math.round(Math.min(1, v) * 255)), 3, true));
@@ -647,7 +687,7 @@ window.restyle = (o) => {
     root.traverse((m) => {
       if (m.isMesh && m.material.name in style.palette) {
         m.material.color.set(style.palette[m.material.name]);
-        if (glows(m.material.name)) m.material.emissive.set(style.palette[m.material.name]);
+        if (glows(m.material.name)) m.material.emissive?.set(style.palette[m.material.name]);
       }
       if (m.isPointLight) m.color.set(style.palette[glowOf(m.parent)]);
     });

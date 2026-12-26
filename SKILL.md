@@ -325,7 +325,7 @@ Every shape takes a palette **role** (not a colour) and options `{ at: [x,y,z], 
 | `k.cone(r, h, role, o)` | cone on its base |
 | `k.blob(r, role, o)` | centred icosphere, faceted by the style and lumpy by its jitter (`o.lumpy` 0…0.4: rocks ~0.3, `0` for a smooth ball); never larger than r: rocks, foliage, knobs |
 | `k.torus(r, tube, role, o)` | centred ring standing in the xy plane (hole along z); lay it flat with `rot: [Math.PI / 2, 0, 0]` |
-| `k.lathe([[r, y], …], role, o)` | profile spun around y, in either order: barrels, bottles, domes. `o.turn` (degrees) spins only part of the way, from +x toward −z, into a closed solid with flat ends: half domes, curved walls, mudguards; an arch is a ring profile `[[0.4, -0.1], [0.55, -0.1], [0.55, 0.1], [0.4, 0.1]]` with `turn: 180, rot: [Math.PI / 2, 0, 0]` |
+| `k.lathe([[r, y], …], role, o)` | profile spun around y, in either order: barrels, bottles, domes; `style.facets` sides (`o.sides` to override: fewer for small parts, or to match a `k.cyl` it meets). `o.turn` (degrees) spins only part of the way, from +x toward −z, into a closed solid with flat ends: half domes, curved walls, mudguards; an arch is a ring profile `[[0.4, -0.1], [0.55, -0.1], [0.55, 0.1], [0.4, 0.1]]` with `turn: 180, rot: [Math.PI / 2, 0, 0]` |
 | `k.extrude([[x, y], …], depth, role, o)` | 2D outline in the xy plane pushed along z, centred; points in either winding order; `o.holes` for openings: roofs, hulls, arches, sails. `o.twist` (degrees the far end turns about z) and `o.taper` (the far end's scale, a number or `[x, y]`; 0 a point): twisted columns, screws, horns, tapering chimneys and spires, far cheaper than `k.deform` (slices only along z). Both act about `[0, 0]`: draw the outline around it, then turn the part upright with `rot: [-Math.PI / 2, 0, 0]` (z becomes +y). `o.round` (metres) rounds every corner of the outline, outer and inner: table tops, signs, steps, window frames, smoothed slabs (parts thinner than 2 × round vanish). `o.hull: true` replaces the outline with the convex hull of its points: a flagstone or slab from 5–8 scattered points |
 | `k.planks(w, d, role, o)` | boards running along x, laid side by side over d: decks, jetties, bridges, floors (`o.board` width). Returns a group, which `k.carve` cannot cut: for a boarded wall with windows, carve a plain `k.box` wall and lay `k.box` boards or battens on it, stopping at the openings |
 | `k.shingles(w, l, role, o)` | rows of shingles over w × l in the xz plane, centred on x, the first row at z = 0 and the next toward +z; nest in a group turned onto each roof slope (`o.tile` splits rows into tiles: more detail, more triangles; every other row stops half a tile short at one side, so put a slab of the same colour under it). They stand about `1.6 * k.chunk(0.025) + 0.06 * row` off that slab: anything lying on the roof (snow, moss, a skylight) starts there, or a chunky style swallows it. For thatch, a dozen uneven courses, not a few even ones, which read as boards |
@@ -374,8 +374,8 @@ roof heights through `k.style.roofPitch`. Then a new style changes the whole pac
 - `palette`: every role a theme uses must exist, plus `background` for the sheet. Roles are
   yours to name (`sail`, `gold`, `rope`…). Special: `glow` is emissive (windows, lanterns), and so is
   any role whose name starts with it, in its own colour (`glowNeon`, `glowRed`): a night scene needs two or
-  three. They render paler than written: pick them more saturated;
-  `water` and `metal` are shinier.
+  three. They render paler than written: pick them more saturated. Metals, glass, gems and
+  `water` are shiny by their name (see `materials`).
 - `round` 0 (sharp) … 0.6 (soft); `facets` 5 (low-poly) … 16 (smooth); `flat` faceted shading;
   `chunk` 0.7 (slender) … 1.4 (chunky); `jitter` 0 (machined) … 1 (crooked, hand-made; it moves
   parts outwards too, so a theme that fills its footprint in one style can spill in another);
@@ -386,6 +386,36 @@ roof heights through `k.style.roofPitch`. Then a new style changes the whole pac
   `warmth` −1 … 1 (the hue `ao` and `gradient` lean to: negative cool and blue, for night or snow,
   positive warm and red, for sun or firelight; default 0, neutral).
   Low-poly faces have few vertices, so `ao` reads softer in a sharp, low-facet style.
+
+- `materials` (optional) `{ "<role>": { "roughness": 0.3, "metalness": 0.9, "opacity": 0.6 } }`,
+  each 0 … 1 and optional: how rough (matte at 1, glossy toward 0), how metallic and how opaque each
+  role is, exported as the glTF material's roughness, metalness and alpha so engines draw it so.
+  Unlisted roles take defaults from their name, so name a role for what it is made of (`gold`,
+  `goldDark`, …): `gold` `brass` `bronze` `copper` are polished metal (0.35, 0.5), `metal` `iron`
+  `steel` worked metal (0.35, 0.4), `glass` `gem` `crystal` `potion` `ice` glossy (0.1, 0),
+  `water` 0.35; any other role is matte (0.85, 0). All are opaque. `opacity` below 1 makes the role see-through (alpha blend): for glass,
+  water, ice or crystals, on parts thin or open enough to see through; engines sort transparent
+  meshes per object, so two see-through parts overlapping can draw in the wrong order. For polished brass,
+  wet stone, lacquer or glossy tiles; keep most roles matte, or the pack reads as plastic. A toon
+  style ignores it (its materials are unlit).
+
+- `texture` (optional) `true`, or `{ "<role>": "<kind>" | false }` over the defaults: procedural
+  textures in the files (small JPEG colour and normal maps, ~2–3× the pack's size). Kinds: `wood`,
+  `end` (cut log faces), `shingle`, `stone`, `ground`, `plaster`, `metal`. A role gets one by its
+  name (`log`, `plank`, `roof`, `stoneDark`, `grass`, `plaster`, `iron`…); `water` and `glow…`
+  never do; name others (`"sail": false`, `"hull": "wood"`). UVs are a box projection in each part's
+  own frame: wood grain runs along a part's longest side, shingle rows along a roof board, so build
+  a roof from boards that run along the ridge. The map is a grey detail the colour tints, so it
+  darkens colours a little: lighten the palette to match. Works with `toon` (colour map only).
+- `toon` (optional) `{ "ink": "#262a36", "line": 0.015, "shadow": 0.6 }`, every field optional: a
+  cel-shaded look that ships in the files. Materials become unlit (glTF `KHR_materials_unlit`), each
+  face gets one colour, in light or in shadow (`shadow` is how dark, 0 … 1) times three steps of `ao`
+  and `gradient`, and every non-tile asset gets an ink outline `line` metres wide (0 … 0.05; 0 for
+  none) as geometry, a turned-out copy of each part. A thin part gets a thinner line, at most 0.3 of
+  its thinnest side (ropes, shingles, planks), and a flat sheet (a flag) none. The outline roughly doubles each asset's
+  triangles, so budgets read over: lower `facets` to pay for it. Morphing parts (water, flames,
+  grass) get no outline. Unlit means the engine's lights and day/night no longer shade the pack.
+  The studio's Toon switch tries it on any style.
 
 A good style changes several knobs together toward one feeling: soft = round + many facets +
 chunky; harsh = sharp + few facets + flat + slender + high jitter.
