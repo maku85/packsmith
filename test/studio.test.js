@@ -170,3 +170,30 @@ test('the material sliders start from the role name, rebuild the pack, and the s
     page.close();
   }
 });
+
+test('the textures toggle puts JPEG maps and UVs in the files, on named roles only', async () => {
+  const page = await openPage('', [1400, 900], '/index.html');
+  try {
+    const r = await page.evaluate(`(async () => {
+      const last = () => [...document.querySelectorAll('#stage iframe')].at(-1);
+      const before = last();
+      const box = document.querySelector('#knobs [data-key=texture] input');
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+      while (last() === before || last().contentDocument?.body?.dataset.ready !== '1') await new Promise((ok) => setTimeout(ok, 100));
+      // the file's own JSON chunk: what an engine reads
+      const { b64 } = await last().contentWindow.pack.glb('house');
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + new DataView(bytes.buffer).getUint32(12, true))));
+      const byName = Object.fromEntries(json.materials.map((m, i) => [m.name, { m, i }]));
+      const uvOf = (name) => json.meshes.flatMap((x) => x.primitives).filter((p) => p.material === byName[name].i).every((p) => p.attributes.TEXCOORD_0 !== undefined);
+      return { images: json.images?.map((i) => i.mimeType), roof: Boolean(byName.roof?.m.pbrMetallicRoughness.baseColorTexture && byName.roof.m.normalTexture), roofUv: uvOf('roof'), glass: byName.glow ? Boolean(byName.glow.m.pbrMetallicRoughness.baseColorTexture) : false, hash: location.hash };
+    })()`);
+    assert.ok(r.images?.length && r.images.every((m) => m === 'image/jpeg'), `JPEG maps in the file: ${r.images}`);
+    assert.ok(r.roof && r.roofUv, 'the roof has a colour and a normal map, and UVs');
+    assert.equal(r.glass, false, 'glowing windows stay plain');
+    assert.match(decodeURIComponent(r.hash), /"texture":true/, 'the link keeps the toggle');
+  } finally {
+    page.close();
+  }
+});

@@ -33,6 +33,7 @@ const HELP = {
   sat: 'Every colour more muted (left) or more vivid (right).',
   light: 'Every colour darker or lighter. Picking a single colour below keeps these and resets them.',
   flat: 'One flat shade per face, for a low-poly look.',
+  texture: 'Procedural wood, stone, shingle and ground textures, in the files as small JPEGs: heavier files.',
   toon: 'Cel shading: unlit flat colours in light and shadow bands, and an ink outline. Doubles the triangles.',
   material: 'The role to tune. Its surface ships in the files; engines light it with their own lights. Toon ignores it.',
   roughness: 'Glossy (left) to matte (right). Glossy roles reflect the sky.',
@@ -158,7 +159,7 @@ const pageEdits = () => {
 const styleFile = () => {
   const { palette = {}, ...overrides } = pageEdits();
   const file = { ...base, ...overrides, palette: { ...base.palette, ...palette } };
-  if (!file.toon) delete file.toon; // switched off: no key, as in a style written without it
+  for (const k of ['toon', 'texture']) if (!file[k]) delete file[k]; // switched off: no key, as in a style written without it
   // the sliders' values over the file's, role by role
   const materials = { ...base.materials };
   for (const [r, m] of Object.entries(overrides.materials ?? {})) materials[r] = { ...materials[r], ...m };
@@ -171,7 +172,7 @@ function controls() {
   const value = (k) => edits[k] ?? base[k] ?? KNOBS.find(([key]) => key === k)?.[5];
   $('knobs').replaceChildren(...KNOBS.map(([k, label, min, max, step]) => slider(k, label, min, max, step, value(k), (v) => ((edits[k] = v), render()))));
   // toon on keeps the style's own ink and line, if it has them
-  for (const [key, label, on] of [['flat', 'Faceted shading', (c) => c], ['toon', 'Toon', (c) => c && (base.toon || {})]]) {
+  for (const [key, label, on] of [['flat', 'Faceted shading', (c) => c], ['toon', 'Toon', (c) => c && (base.toon || {})], ['texture', 'Textures', (c) => c && (base.texture || true)]]) {
     const row = Object.assign(document.createElement('label'), { className: 'toggle' });
     row.dataset.key = key;
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: Boolean(value(key)) });

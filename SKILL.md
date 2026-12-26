@@ -399,6 +399,14 @@ roof heights through `k.style.roofPitch`. Then a new style changes the whole pac
   wet stone, lacquer or glossy tiles; keep most roles matte, or the pack reads as plastic. A toon
   style ignores it (its materials are unlit).
 
+- `texture` (optional) `true`, or `{ "<role>": "<kind>" | false }` over the defaults: procedural
+  textures in the files (small JPEG colour and normal maps, ~2–3× the pack's size). Kinds: `wood`,
+  `end` (cut log faces), `shingle`, `stone`, `ground`, `plaster`, `metal`. A role gets one by its
+  name (`log`, `plank`, `roof`, `stoneDark`, `grass`, `plaster`, `iron`…); `water` and `glow…`
+  never do; name others (`"sail": false`, `"hull": "wood"`). UVs are a box projection in each part's
+  own frame: wood grain runs along a part's longest side, shingle rows along a roof board, so build
+  a roof from boards that run along the ridge. The map is a grey detail the colour tints, so it
+  darkens colours a little: lighten the palette to match. Works with `toon` (colour map only).
 - `toon` (optional) `{ "ink": "#262a36", "line": 0.015, "shadow": 0.6 }`, every field optional: a
   cel-shaded look that ships in the files. Materials become unlit (glTF `KHR_materials_unlit`), each
   face gets one colour, in light or in shadow (`shadow` is how dark, 0 … 1) times three steps of `ao`

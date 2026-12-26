@@ -7,6 +7,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import Module from 'manifold-3d';
 import { createNoise3D } from 'simplex-noise';
 import { surface } from './surface.js';
+import { textured } from './texture.js';
 
 /** Seeded random in [0, 1) (mulberry32). */
 export function random(seed) {
@@ -216,13 +217,14 @@ export function createKit(style, seed = 1, variant = 0) {
     if (!mats.has(role)) {
       const glow = glows(role);
       // toon: unlit (glTF KHR_materials_unlit), the light is the bands baked by src/shade.js
-      if (style.toon) mats.set(role, new THREE.MeshBasicMaterial({ name: role, color: style.palette[role] ?? FALLBACK[role] }));
+      if (style.toon) mats.set(role, new THREE.MeshBasicMaterial({ name: role, color: style.palette[role] ?? FALLBACK[role], ...textured(role, style.texture, true) }));
       else mats.set(role, new THREE.MeshStandardMaterial({
         name: role,
         color: style.palette[role] ?? FALLBACK[role],
         emissive: glow ? style.palette[role] : 0x000000,
         emissiveIntensity: glow ? 1.2 : 0,
         ...shine(role),
+        ...textured(role, style.texture, false),
         // below 1 the file says alphaMode BLEND: glass, water, ice
         ...(style.materials?.[role]?.opacity < 1 && { transparent: true, opacity: style.materials[role].opacity }),
         flatShading: style.flat,
