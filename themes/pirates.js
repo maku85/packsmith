@@ -752,7 +752,7 @@ export const ASSETS = [
     const lid = k.extrude([[0, 0], ...curve(r, 0.035), [2 * r, 0]], w, 'accent', { at: [0, h, -r], rot: [0, -Math.PI / 2, 1.75], parent: g });
     k.carve(lid, k.extrude([[0.035, -0.05], ...curve(r - 0.035, 0.03), [2 * r - 0.035, -0.05]], w - 0.07, 'accent', { parent: lid }),
       ...[-0.2, -0.07, 0.07, 0.2].map((z) => k.extrude([...curve(r + 0.05, 0.03), ...curve(r - 0.01, 0.035).reverse()], 0.014, 'accent', { at: [0, 0, z], parent: lid })));
-    k.part('lid', lid);
+    k.joint('lid', lid, { axis: 'z', range: [-1.75, 0] }); // built open; the minimum shuts it
     return g;
   } },
   // staves and hoops: closed with a tap; open, full of limes; under a tied cloth

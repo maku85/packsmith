@@ -257,6 +257,12 @@ so for a door nest it in a group at the hinge and name the group. The `chest` in
 `themes/pirates.js` has one. The collider does not follow it. Only for what a game would move: each
 one costs a draw call.
 
+`k.joint(name, part, { axis, range, slide })` is a `k.part` that also says how it moves: its own axis
+(`'x'`, `'y'`, `'z'`) and its limits, written on the node as `extras.joint` (Godot:
+`node.get_meta("extras").joint`). `range: [min, max]` counts from the pose you build it in, in radians, or
+metres with `slide: true` (a drawer); leave it out for a part that turns forever (a wheel). Nest joints
+and the chain follows: a crane's mast, boom and hook. Prefer it to `k.part` for anything hinged.
+
 An asset that moves gets one animation, `idle-loop`, 4 seconds long, looping (Godot imports it
 as `idle`, set to loop). Keep motion subtle: it plays in every copy in a level. Water from
 `k.shore` rolls by itself: two morph targets, four for a river (Godot: blend shapes) in that same animation. Start

@@ -87,7 +87,7 @@ function chassis(k, g, sections, paint, { r = 0.155, axles, track, shoulder = 0.
       const wheel = group(g, [s * (track - 0.065), r, z]);
       k.cyl(r, r, 0.13, 'dark', { at: [-0.065, 0, 0], rot: ALONG_X, sides: sides(k, 16, 10), parent: wheel });
       k.cyl(r * 0.6, r * 0.6, 0.15, 'metal', { at: [-0.075, 0, 0], rot: ALONG_X, sides: sides(k, 10, 5), parent: wheel });
-      k.part(`wheel-${end}-${s > 0 ? 'left' : 'right'}`, wheel);
+      k.joint(`wheel-${end}-${s > 0 ? 'left' : 'right'}`, wheel, { axis: 'x' });
     }
   k.carve(body, ...cutters);
   for (const z of axles) k.cyl(0.025, 0.025, 2 * track - 0.285, 'dark', { at: [0.1425 - track, r, z], rot: ALONG_X, sides: 6, parent: g }); // axles hold the wheels to the body

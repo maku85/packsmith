@@ -764,6 +764,19 @@ export function createKit(style, seed = 1, variant = 0) {
       return part;
     },
     /**
+     * A k.part() that also says how it moves (a lid, a door, a wheel, a crane): it turns about its own `axis` or, with
+     * slide: true, moves along it. range: [min, max] from the pose it is built in, radians or
+     * metres; none: it turns forever (a rotor, a wheel). Nest joints in each other: a chain follows.
+     * Written on the file's node as `extras.joint` (Godot: `get_meta("extras").joint`).
+     */
+    joint(name, part, { axis = 'y', range = null, slide = false } = {}) {
+      if (!['x', 'y', 'z'].includes(axis)) throw new Error(`k.joint '${name}': axis must be 'x', 'y' or 'z'`);
+      if (range ? !(range.length === 2 && range.every(Number.isFinite) && range[0] <= 0 && range[1] >= 0) : slide)
+        throw new Error(`k.joint '${name}': range must be [min, max] around 0, the built pose`);
+      this.part(name, part).userData.joint = { axis, slide, range };
+      return part;
+    },
+    /**
      * Mark a part that swings back and forth in the exported animation (flags, signs, a hanging
      * lantern): angle in radians either way, around its own axis ('x', 'y' or 'z') through its
      * origin. Pivot elsewhere: nest the part in a group at the pivot and swing the group.

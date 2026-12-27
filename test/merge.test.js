@@ -17,7 +17,7 @@ test('export joins still parts, keeps named and moving ones, and { parts } keeps
     const lid = (f) => f.json.nodes.find((n) => n.name === 'lid');
     assert.ok(lid(chest).rotation, 'the lid keeps its hinge');
     assert.deepEqual(lid(chest).translation, lid(apart).translation);
-    assert.equal(lid(chest).extras, undefined);
+    assert.deepEqual(lid(chest).extras, { joint: { axis: 'z', slide: false, range: [-1.75, 0] } }, 'how it moves, and nothing internal');
     assert.equal(apart.meshes.length, 7);
     assert.equal(new Set(apart.meshes.map((n) => n.name)).size, 7, 'each with a name of its own');
     // every animated node is still there
