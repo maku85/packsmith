@@ -46,8 +46,10 @@ export function live({ renderer, scene, cam, draw, pieces }) {
     const h = innerHeight;
     renderer.setSize(w, h, false);
     const half = R * (w / h);
-    const sx = (pad.left / w) * 2 * half;
-    const sy = ((pad.bottom - pad.top) / h) * 2 * R;
+    home.zoom = fit();
+    // in world units at the fitted zoom, which divides the frustum but not its offset
+    const sx = ((pad.left / w) * 2 * half) / home.zoom;
+    const sy = (((pad.bottom - pad.top) / h) * 2 * R) / home.zoom;
     // shifting the frustum by half the covered width or height moves the scene into the free part
     Object.assign(cam, { left: -half - sx / 2, right: half - sx / 2, top: R - sy / 2, bottom: -R - sy / 2 });
     cam.updateProjectionMatrix();
@@ -60,7 +62,6 @@ export function live({ renderer, scene, cam, draw, pieces }) {
   };
   addEventListener('resize', resize);
   resize();
-  home.zoom = fit();
   if (!saved) cam.zoom = home.zoom;
   cam.updateProjectionMatrix();
 

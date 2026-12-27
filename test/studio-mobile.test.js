@@ -66,3 +66,26 @@ test('landscape phones keep the controls and walking pad on screen', async () =>
     page.close();
   }
 });
+
+test('on a phone the scene stands between the toolbar and the panel', async () => {
+  const page = await openPage('#theme=village', [390, 844], '/index.html', { mobile: true });
+  try {
+    const seen = await page.evaluate(`(async () => {
+      await new Promise((r) => setTimeout(r, 500));
+      const top = document.getElementById('toolbar').getBoundingClientRect().bottom;
+      const bottom = document.getElementById('panel').getBoundingClientRect().top;
+      const canvas = [...document.querySelectorAll('#stage iframe')].at(-1).contentDocument.querySelector('canvas');
+      const c = Object.assign(document.createElement('canvas'), { width: innerWidth, height: innerHeight });
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(canvas, 0, 0, innerWidth, innerHeight);
+      const at = (px, py) => [...x.getImageData(px, py, 1, 1).data].join();
+      const background = at(2, 2);
+      let filled = 0;
+      for (let i = 0; i < 100; i++) if (at(innerWidth / 2 + (i % 10) * 8 - 36, (top + bottom) / 2 + Math.floor(i / 10) * 6 - 27) !== background) filled++;
+      return filled;
+    })()`);
+    assert.ok(seen > 80, `only ${seen}% of the middle of the free part shows the scene`);
+  } finally {
+    page.close();
+  }
+});
