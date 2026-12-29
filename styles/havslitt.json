@@ -1,0 +1,15 @@
+{
+  "name": "havslitt",
+  "description": "An old fishing village after the thaw: ochre and oxide paint flaking off silver-grey wood, moss creeping over roofs, boats and cars, a grey sea.",
+  "palette": {
+    "wall": "#c98a2e", "trim": "#e9e2d0", "paint": "#a8452f", "hall": "#4f7476", "glass": "#33474c",
+    "roof": "#5d5850", "roofMoss": "#77744c", "snow": "#85805a", "snowShade": "#6f6c4a",
+    "road": "#a8977b", "rut": "#8b7a62", "water": "#74827e", "foam": "#d5dfd6",
+    "rock": "#8d8b82", "rockDark": "#54534d", "algae": "#6d7434", "pile": "#6a5c4e", "deck": "#a39b8d",
+    "birch": "#9b8a76", "metal": "#4a3f3a", "rope": "#c2ab7c", "fish": "#cdbd9b", "car": "#7d8f86",
+    "crate": "#5d8a94", "buoy": "#d9662f", "glow": "#ffd894", "background": "#c9d2cd"
+  },
+  "round": 0.12, "facets": 9, "flat": true, "chunk": 1, "jitter": 0.6, "roofPitch": 1,
+  "ao": 0.6, "gradient": 0.3, "vary": 0.1, "warmth": -0.1,
+  "wear": { "wall": "deck", "trim": "deck", "paint": "deck", "hall": "deck" }
+}

@@ -74,7 +74,7 @@ Open `examples/dungeon-exploration/project.godot` in Godot and press **F5**.
 | `fantasy` | storybook, moonlit | a wizard's tower by an enchanted glade |
 | `boulevard` | sunbleach, neontide | a sunny, slightly seedy seaside city: streets, a motel, cars |
 | `lumbercamp` | edelweiss, woodcut | the alpine lake above |
-| `lofoten` | vinterlys, polarnatt | the fishing village above |
+| `lofoten` | vinterlys, polarnatt, havslitt | the fishing village above; `havslitt` is the same place old and mossy, its paint peeling |
 | `office` | officeink, afterhours | an open-plan office: desks with lit screens and lamps, booths, a meeting corner, a kitchen, a lounge |
 | `village` | meadow, ember, frost, toybox | a riverside village: timber-framed houses, a watchtower, a gate over the road, a bridge; the reference theme the skill points agents to |
 
@@ -123,6 +123,8 @@ export. Run `node --test test/export-smoke.test.js` to verify them locally.
   a shader your engine has to supply.
 - **Textures, if you want them**: a `texture` key adds procedural wood, shingle, stone, ground and
   metal textures with normal maps, as small JPEGs inside each `.glb`.
+- **Peeling paint, if you want it**: a `wear` key lets the paint flake off the wooden buildings of a
+  theme, with another palette colour showing underneath.
 - **Shaded in the file**: contact shadows, light from above and colour variation are baked into
   vertex colours, so the assets look the same in your engine as in the preview.
 - **Engine-ready**: metres on a 1 m grid, origin at the base centre, front facing +z, footprints

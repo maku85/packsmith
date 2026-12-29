@@ -273,6 +273,8 @@ waves of neighbouring tiles meet; start everything else at a random time. `k.fla
 `light: true` on a real light source (a lamp post, a torch, a campfire, a brazier) exports a point
 light at the centre of its `glow…` parts, in the first one's colour (`light: { range: 4, intensity: 3 }` to tune it; Godot: an
 OmniLight3D). Not on houses for their windows: a light per window floods a level and costs frames.
+`wear: true` on an asset of painted wood (a cabin, a shed, a boat) lets its paint peel in the styles
+with a `wear` key; the others draw it as before.
 `pack.json` lists each asset's `light` and `animation`, and in `still` the variant files that do
 not move (a house whose variant has no smoking chimney).
 
@@ -419,6 +421,14 @@ roof heights through `k.style.roofPitch`. Then a new style changes the whole pac
   own frame: wood grain runs along a part's longest side, shingle rows along a roof board, so build
   a roof from boards that run along the ridge. The map is a grey detail the colour tints, so it
   darkens colours a little: lighten the palette to match. Works with `toon` (colour map only).
+- `wear` (optional) `{ "<painted role>": "<role under it>" }`, e.g. `{ "wall": "deck", "trim": "deck" }`:
+  paint peeling off wood, on the assets that say `wear: true` and no others (a flag or a car seat may
+  share the wall's role). It is thickest at the paint's foot and gone 2 m above it. For old,
+  weathered places; leave it out of clean or toy-like styles. Made for painted wood: the bare
+  patches have a vertical grain, wrong on plaster. The bare role should differ from the paint in
+  lightness and be a wood's colour. Adds about a third to the pack's size, no triangles; on these roles
+  it replaces `texture`. Works with `toon` (colour map only). Example:
+  `styles/havslitt.json` on `themes/lofoten.js`.
 - `toon` (optional) `{ "ink": "#262a36", "line": 0.015, "shadow": 0.6 }`, every field optional: a
   cel-shaded look that ships in the files. Materials become unlit (glTF `KHR_materials_unlit`), each
   face gets one colour, in light or in shadow (`shadow` is how dark, 0 … 1) times three steps of `ao`
