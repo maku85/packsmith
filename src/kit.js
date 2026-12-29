@@ -7,7 +7,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import Module from 'manifold-3d';
 import { createNoise3D } from 'simplex-noise';
 import { surface } from './surface.js';
-import { textured } from './texture.js';
+import { peeled, textured } from './texture.js';
 
 /** Seeded random in [0, 1) (mulberry32). */
 export function random(seed) {
@@ -206,7 +206,8 @@ function loop(g, move) {
   return g;
 }
 
-export function createKit(style, seed = 1, variant = 0) {
+/** wears: the asset's paint may peel (its `wear: true`), on the roles style.wear names. */
+export function createKit(style, seed = 1, variant = 0, wears = false) {
   const rand = random(seed);
   // Lumps draw from their own stream: adding them must not change the shapes a theme draws from rand().
   let lumps = 0;
@@ -218,19 +219,20 @@ export function createKit(style, seed = 1, variant = 0) {
     const shiny = (roughness < 0.6 || metalness > 0) && style.palette.background;
     return { roughness, metalness, ...(shiny && { envMap: sky(style.palette.background) }) };
   };
+  const skin = (role, unlit) => (wears && style.wear?.[role] ? peeled(role, style, unlit) : textured(role, style.texture, unlit));
   const mat = (role) => {
     if (!(role in style.palette) && !(role in FALLBACK)) throw new Error(`style ${style.name} has no colour for "${role}"`);
     if (!mats.has(role)) {
       const glow = glows(role);
       // toon: unlit (glTF KHR_materials_unlit), the light is the bands baked by src/shade.js
-      if (style.toon) mats.set(role, new THREE.MeshBasicMaterial({ name: role, color: style.palette[role] ?? FALLBACK[role], ...textured(role, style.texture, true) }));
+      if (style.toon) mats.set(role, new THREE.MeshBasicMaterial({ name: role, color: style.palette[role] ?? FALLBACK[role], ...skin(role, true) }));
       else mats.set(role, new THREE.MeshStandardMaterial({
         name: role,
         color: style.palette[role] ?? FALLBACK[role],
         emissive: glow ? style.palette[role] : 0x000000,
         emissiveIntensity: glow ? 1.2 : 0,
         ...shine(role),
-        ...textured(role, style.texture, false),
+        ...skin(role, false),
         // below 1 the file says alphaMode BLEND: glass, water, ice
         ...(style.materials?.[role]?.opacity < 1 && { transparent: true, opacity: style.materials[role].opacity }),
         flatShading: style.flat,

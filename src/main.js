@@ -19,7 +19,7 @@ import { lint, lintFootprint, lintLayout, lintPalette } from './lint.js';
 import { Trim, mergeParts } from './merge.js';
 import { motionClip } from './motion.js';
 import { outline, recolour, shade } from './shade.js';
-import { KINDS, unwrap } from './texture.js';
+import { KINDS, peels, repaint, unwrap } from './texture.js';
 
 // What a collider can be. Up here: the scene view below builds colliders while this module loads.
 const SHAPES = ['box', 'cylinder', 'capsule', 'sphere', 'hull'];
@@ -71,6 +71,13 @@ if (style.texture) {
       throw new Error(`style "${name}": texture wants true or { "<role>": ${KINDS.map((k) => `"${k}"`).join(' | ')} | false }, not "${role}": ${JSON.stringify(kind)}`);
   style.texture = t;
 } else delete style.texture;
+// wear: { painted role: the role showing where its paint peels }, on the assets with wear: true (src/texture.js)
+if (style.wear !== undefined) {
+  const role = (r) => Object.hasOwn(style.palette, r) && r !== 'background';
+  if (!style.wear || typeof style.wear !== 'object' || Array.isArray(style.wear) ||
+    !Object.entries(style.wear).every(([paint, bare]) => role(paint) && role(bare) && paint !== 'water' && !glows(paint)))
+    throw new Error(`style "${name}": wear wants { "<painted palette role>": "<palette role under it>" }, not water or glow`);
+}
 // materials (optional): per palette role, how rough, how metallic and how opaque it is (0 … 1),
 // over the kit's defaults (src/kit.js); exported as the glTF material's roughness, metalness and alpha
 if (style.materials !== undefined) {
@@ -123,7 +130,7 @@ const make = (asset, variant = 0) => {
     let warnings = [];
     let error = null;
     try {
-      obj = asset.build(createKit(watched, seed, variant));
+      obj = asset.build(createKit(watched, seed, variant, asset.wear));
     } catch (err) {
       error = named(err, asset, variant);
       obj = missing(asset);
@@ -139,7 +146,7 @@ const make = (asset, variant = 0) => {
     if (!error) try {
       if (info.broken) error = named(new Error(info.broken), asset, variant);
       warnings = lint(asset, obj);
-      if (style.texture) unwrap(obj, style.texture);
+      if (style.texture || (style.wear && asset.wear)) unwrap(obj, style.texture, asset.wear ? style.wear : undefined, seed);
       shade(obj, style, seed, asset.kind === 'tile' ? null : (asset.base ?? 0));
       addLight(asset, obj);
       clip = motionClip(asset, obj);
@@ -648,7 +655,7 @@ window.pack = {
       // glTF has no flat-shading flag: bake the facets into the normals, one per face.
       if (style.flat) (m.geometry = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).computeVertexNormals();
       else m.geometry = m.geometry.clone();
-      // UVs only where a texture reads them (style.texture), else left over from three's shapes. Morphing meshes (water, flames, grass) keep
+      // UVs only where a texture reads them (style.texture, style.wear), else left over from three's shapes. Morphing meshes (water, flames, grass) keep
       // theirs: without, Godot logs an error for each when it imports them
       if (!m.geometry.morphAttributes.position && !m.material.map) m.geometry.deleteAttribute('uv');
       // shades of the material's colour, 0…1: a byte each is plenty, floats were a fifth of the file
@@ -683,10 +690,11 @@ window.pack = {
 window.restyle = (o) => {
   applyEdits(o, ['ao', 'gradient', 'vary', 'warmth']);
   for (const { obj } of made.values()) recolour(obj, style); // the scene's copies share these geometries
+  repaint(style);
   for (const root of [...[...made.values()].map((m) => m.obj), ...(shown ? [shown] : [])])
     root.traverse((m) => {
       if (m.isMesh && m.material.name in style.palette) {
-        m.material.color.set(style.palette[m.material.name]);
+        if (!peels(m.material)) m.material.color.set(style.palette[m.material.name]);
         if (glows(m.material.name)) m.material.emissive?.set(style.palette[m.material.name]);
       }
       if (m.isPointLight) m.color.set(style.palette[glowOf(m.parent)]);

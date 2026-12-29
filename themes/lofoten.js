@@ -129,7 +129,7 @@ export const ASSETS = [
   // ---------- structures ----------
   // The hero: gable to the sea, a tall window up to the roof on the left, balcony over a recessed
   // porch on the right, deck behind a picket screen down to the water. Stands on the seabed.
-  { name: 'rorbu', kind: 'structure', variants: 3, footprint: [2, 3], base: SEABED, bob: false,
+  { name: 'rorbu', kind: 'structure', wear: true, variants: 3, footprint: [2, 3], base: SEABED, bob: false,
     collider: [
       { size: [1.5, 1.8, 2], at: [-0.2, DECK + 0.9, -0.35] },
       { size: [0.42, 0.04, 2.7], at: [0.75, DECK - 0.02, -0.05], walk: true },
@@ -235,7 +235,7 @@ export const ASSETS = [
     return g;
   } },
   // the white semi-detached cottages on the shore, snow on the roof
-  { name: 'cottage', kind: 'structure', variants: 2, footprint: [3, 2], build(k) {
+  { name: 'cottage', kind: 'structure', wear: true, variants: 2, footprint: [3, 2], build(k) {
     const g = group();
     const [w, d, h] = [1.35, 2.6, 0.85];
     board(k, g, d + 0.04, 0.06, w + 0.04, 'rock', [0, 0, 0]);
@@ -272,7 +272,7 @@ export const ASSETS = [
     return g;
   } },
   // the green hall by the harbour, snow blown off its roof in streaks
-  { name: 'warehouse', kind: 'structure', footprint: [2, 2], build(k) {
+  { name: 'warehouse', kind: 'structure', wear: true, footprint: [2, 2], build(k) {
     const g = group();
     const [w, d, h] = [1.8, 1.7, 1.15];
     board(k, g, w + 0.04, 0.08, d + 0.04, 'rock', [0, 0, 0]);
@@ -300,7 +300,7 @@ export const ASSETS = [
     }
     return g;
   } },
-  { name: 'shed', kind: 'structure', footprint: [1, 1], build(k) {
+  { name: 'shed', kind: 'structure', wear: true, footprint: [1, 1], build(k) {
     const g = group();
     const [w, d, h] = [0.78, 0.82, 0.68];
     board(k, g, w + 0.04, 0.05, d + 0.04, 'rock', [0, 0, 0]);
